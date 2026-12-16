@@ -108,14 +108,87 @@ def limpar_appledouble(raiz, nomes):
     return n
 
 
+# --- o que ja esta na calculadora ------------------------------------------------------------
+def na_calculadora(raiz):
+    """{nome em minusculas: caminho} dos ficheiros da raiz (o FAT nao distingue maiusculas)."""
+    try:
+        return {n.lower(): os.path.join(raiz, n) for n in os.listdir(raiz)}
+    except OSError:
+        return {}
+
+
+def igual(src, dst):
+    try:
+        if os.path.getsize(src) != os.path.getsize(dst):
+            return False
+        with open(src, "rb") as a, open(dst, "rb") as b:
+            return a.read() == b.read()
+    except OSError:
+        return False
+
+
+def estado_app(app, raiz):
+    """Compara os ficheiros da app com os da calculadora.
+    Devolve (estado, faltam, diferentes); estado: instalada, desatualizada, incompleta, nao instalada."""
+    ex = na_calculadora(raiz)
+    faltam, diferentes = [], []
+    for f, src in app["caminhos"].items():
+        dst = ex.get(f.lower())
+        if dst is None:
+            faltam.append(f)
+        elif not igual(src, dst):
+            diferentes.append(f)
+    if len(faltam) == len(app["caminhos"]):
+        e = "nao instalada"
+    elif faltam:
+        e = "incompleta"
+    elif diferentes:
+        e = "desatualizada"
+    else:
+        e = "instalada"
+    return e, faltam, diferentes
+
+
+def texto_estado(e, faltam, diferentes):
+    if e == "incompleta":
+        return "INCOMPLETA: faltam %d ficheiro(s)" % len(faltam)
+    if e == "desatualizada":
+        return "versao diferente (%d ficheiro(s))" % len(diferentes)
+    return {"instalada": "ja instalada, tudo certo", "nao instalada": "nao instalada"}[e]
+
+
+def relatorio(apps, raiz):
+    linhas = []
+    for a in apps:
+        e, faltam, dif = estado_app(a, raiz)
+        linhas.append('"%s": %s' % (a["menu"], texto_estado(e, faltam, dif)))
+        if e == "incompleta":
+            linhas.append("   faltam: " + ", ".join(faltam))
+        if dif and e != "nao instalada":
+            linhas.append("   diferentes: " + ", ".join(dif))
+    return "\n".join(linhas)
+
+
+def verificar(apps, raiz):
+    """Le de volta da calculadora os ficheiros destas apps. Devolve os que nao estao iguais."""
+    ex = na_calculadora(raiz)
+    maus = []
+    for f, src in ficheiros_a_copiar(apps):
+        dst = ex.get(f.lower())
+        if dst is None or not igual(src, dst):
+            maus.append(f)
+    return maus
+
+
 def instalar(apps, raiz, progresso=None):
     fs = ficheiros_a_copiar(apps)
+    ex = na_calculadora(raiz)
     for i, (f, src) in enumerate(fs):
-        dst = os.path.join(raiz, f)
+        dst = ex.get(f.lower(), os.path.join(raiz, f))
         with open(src, "rb") as a, open(dst, "wb") as b:   # so os dados, sem atributos
             b.write(a.read())
-        if os.path.getsize(dst) != os.path.getsize(src):
-            raise IOError("a copia de %s falhou" % f)
+            b.flush()
+            os.fsync(b.fileno())   # escrever ja na calculadora, nao so na cache
         if progresso:
             progresso(i + 1, len(fs), f)
     nomes = [f for f, src in fs]
@@ -124,6 +197,10 @@ def instalar(apps, raiz, progresso=None):
             os.sync()
         if not limpar_appledouble(raiz, nomes):
             break
+    maus = verificar(apps, raiz)
+    if maus:
+        raise IOError("estes ficheiros nao ficaram bem na calculadora: " + ", ".join(maus) +
+                      ". Volta a instalar.")
     return len(fs)
 
 
@@ -144,21 +221,28 @@ def janela():
     ttk.Label(f, textvariable=estado, wraplength=420, justify="left").grid(columnspan=2, sticky="w", pady=(8, 8))
 
     ttk.Label(f, text="Escolhe as apps a instalar:").grid(columnspan=2, sticky="w")
-    escolha = []
+    escolha, estados = [], []
     for a in apps:
         v = tk.BooleanVar(value=True)
         tam = sum(ocupado(os.path.getsize(p)) for p in a["caminhos"].values())
         ttk.Checkbutton(f, text="%s  (icone \"%s\", %s)" % (a["titulo"], a["menu"], kb(tam)),
                         variable=v, command=lambda: atualizar()).grid(columnspan=2, sticky="w", padx=8)
+        ev = tk.StringVar()
+        ttk.Label(f, textvariable=ev, foreground="#555555").grid(columnspan=2, sticky="w", padx=32)
         escolha.append(v)
+        estados.append(ev)
 
     info = tk.StringVar()
     ttk.Label(f, textvariable=info).grid(columnspan=2, sticky="w", pady=(8, 4))
     barra = ttk.Progressbar(f, length=420, mode="determinate")
     barra.grid(columnspan=2, pady=4)
-    bp = ttk.Button(f, text="Procurar de novo", command=lambda: procurar())
+    botoes = ttk.Frame(f)
+    botoes.grid(row=99, column=0, sticky="w", pady=(8, 0))
+    bp = ttk.Button(botoes, text="Procurar de novo", command=lambda: procurar())
+    bv = ttk.Button(botoes, text="Verificar", command=lambda: ver())
     bi = ttk.Button(f, text="Instalar", command=lambda: fazer())
-    bp.grid(row=99, column=0, sticky="w", pady=(8, 0))
+    bp.grid(row=0, column=0)
+    bv.grid(row=0, column=1, padx=(8, 0))
     bi.grid(row=99, column=1, sticky="e", pady=(8, 0))
     calc = {"raiz": None}
 
@@ -171,7 +255,13 @@ def janela():
         if not r:
             info.set("")
             bi.state(["disabled"])
+            bv.state(["disabled"])
+            for ev in estados:
+                ev.set("")
             return
+        bv.state(["!disabled"])
+        for a, ev in zip(apps, estados):
+            ev.set("na calculadora: " + texto_estado(*estado_app(a, r)))
         livre = shutil.disk_usage(r).free
         prec = espaco_necessario(sel, r)
         info.set("Espaco livre: %s   Necessario: %s" % (kb(livre), kb(prec)))
@@ -189,6 +279,19 @@ def janela():
             estado.set("Calculadora encontrada em %s" % cs[0] +
                        ("  (ha mais do que uma; uso a primeira)" if len(cs) > 1 else ""))
         atualizar()
+
+    def ver():
+        r = calc["raiz"]
+        if not r or not e_fxcg50(r):
+            messagebox.showerror("Calculadora", "A calculadora ja nao esta ligada. Liga-a e procura de novo.")
+            procurar()
+            return
+        atualizar()
+        rel = relatorio(apps, r)
+        if "INCOMPLETA" in rel or "diferente" in rel:
+            rel += ("\n\nPara corrigir, escolhe essas apps e carrega em Instalar: "
+                    "os ficheiros que faltam ou estao diferentes sao copiados de novo.")
+        messagebox.showinfo("Verificar", rel)
 
     def fazer():
         r = calc["raiz"]
@@ -224,10 +327,10 @@ def janela():
             atualizar()
             return
         nomes = ", ".join('"%s"' % a["menu"] for a in sel)
-        estado.set("Instalado!")
+        estado.set("Instalado e verificado: todos os ficheiros estao iguais aos originais.")
         messagebox.showinfo(
             "Instalado",
-            "Apps instaladas: %s.\n\n"
+            "Apps instaladas e verificadas: %s.\n\n"
             "Antes de desligar o cabo, retira a calculadora em seguranca "
             "(no Windows: \"Remover hardware com seguranca\" / Ejetar; "
             "no Mac: no Finder carrega no botao de ejetar ao lado da calculadora).\n\n"

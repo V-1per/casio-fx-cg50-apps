@@ -60,5 +60,32 @@ class TestInstalar(unittest.TestCase):
         self.assertEqual(I.limpar_appledouble(d, ["MM.py"]), 1)
         self.assertEqual(sorted(os.listdir(d)), ["._outro.py", "MM.py"])
 
+    def test_estado_e_verificar(self):
+        mm = self.apps[2]
+        self.assertEqual(I.estado_app(mm, self.raiz)[0], "nao instalada")
+        I.instalar([mm], self.raiz)
+        self.assertEqual(I.estado_app(mm, self.raiz), ("instalada", [], []))
+        self.assertEqual(I.verificar([mm], self.raiz), [])
+        # apagar um ficheiro -> incompleta, com o nome do que falta
+        os.remove(os.path.join(self.raiz, "mm3.py"))
+        e, faltam, dif = I.estado_app(mm, self.raiz)
+        self.assertEqual((e, faltam), ("incompleta", ["mm3.py"]))
+        self.assertIn("mm3.py", I.relatorio([mm], self.raiz))
+        # estragar outro -> aparece como diferente e verificar() apanha-o
+        open(os.path.join(self.raiz, "mm1.py"), "wb").write(b"x")
+        self.assertIn("mm1.py", I.estado_app(mm, self.raiz)[2])
+        self.assertEqual(sorted(I.verificar([mm], self.raiz)), ["mm1.py", "mm3.py"])
+        # reinstalar corrige tudo
+        I.instalar([mm], self.raiz)
+        self.assertEqual(I.estado_app(mm, self.raiz)[0], "instalada")
+
+    def test_maiusculas(self):
+        # o FAT nao distingue maiusculas: MM.PY ja conta como MM.py
+        mm = self.apps[2]
+        I.instalar([mm], self.raiz)
+        os.rename(os.path.join(self.raiz, "MM.py"), os.path.join(self.raiz, "x.tmp"))
+        os.rename(os.path.join(self.raiz, "x.tmp"), os.path.join(self.raiz, "MM.PY"))
+        self.assertEqual(I.estado_app(mm, self.raiz)[0], "instalada")
+
 if __name__ == "__main__":
     unittest.main()

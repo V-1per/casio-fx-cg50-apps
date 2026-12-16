@@ -15,7 +15,8 @@ Cada app tem **teoria**, **problemas resolvidos** (enunciado, método e resoluç
 1. Descarrega `Instalar-Apps-fxCG50.exe` da página [Releases](../../releases).
 2. Liga a calculadora ao computador com o cabo USB e escolhe **USB Flash** na calculadora (tecla F1).
 3. Abre o instalador. Ele procura a calculadora, deixa escolher as apps e verifica se há espaço.
-4. Carrega em **Instalar**.
+4. Carrega em **Instalar**. No fim, o instalador lê de volta cada ficheiro da calculadora e confirma que ficou igual ao original.
+   O botão **Verificar** só verifica, sem instalar: diz, para cada app, se está instalada, se faltam ficheiros (e quais) ou se é uma versão diferente.
 5. Antes de desligar o cabo, retira a calculadora em segurança (Ejetar).
 
 O Windows pode avisar que o programa não é conhecido (SmartScreen): carrega em *Mais informações* e *Executar mesmo assim*.
