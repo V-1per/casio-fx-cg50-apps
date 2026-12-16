@@ -53,5 +53,12 @@ class TestInstalar(unittest.TestCase):
         self.assertTrue(prec + I.MARGEM > livre)
 
 
+    def test_limpa_appledouble(self):
+        d = tempfile.mkdtemp()
+        for n in ("._MM.py", "._outro.py", "MM.py"):
+            open(os.path.join(d, n), "w").close()
+        self.assertEqual(I.limpar_appledouble(d, ["MM.py"]), 1)
+        self.assertEqual(sorted(os.listdir(d)), ["._outro.py", "MM.py"])
+
 if __name__ == "__main__":
     unittest.main()

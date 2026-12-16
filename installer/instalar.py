@@ -93,15 +93,37 @@ def kb(n):
     return "%d KB" % round(n / 1024)
 
 
+def limpar_appledouble(raiz, nomes):
+    """O macOS cria ficheiros escondidos "._nome" (atributos) ao escrever em FAT.
+    Na calculadora so gastam espaco e aparecem nas listas: apaga os dos nossos ficheiros."""
+    n = 0
+    for f in nomes:
+        p = os.path.join(raiz, "._" + f)
+        if os.path.isfile(p):
+            try:
+                os.remove(p)
+                n += 1
+            except OSError:
+                pass
+    return n
+
+
 def instalar(apps, raiz, progresso=None):
     fs = ficheiros_a_copiar(apps)
     for i, (f, src) in enumerate(fs):
         dst = os.path.join(raiz, f)
-        shutil.copyfile(src, dst)
+        with open(src, "rb") as a, open(dst, "wb") as b:   # so os dados, sem atributos
+            b.write(a.read())
         if os.path.getsize(dst) != os.path.getsize(src):
             raise IOError("a copia de %s falhou" % f)
         if progresso:
             progresso(i + 1, len(fs), f)
+    nomes = [f for f, src in fs]
+    for _ in range(3):  # o macOS por vezes so escreve o "._" depois de fechar o ficheiro
+        if hasattr(os, "sync"):
+            os.sync()
+        if not limpar_appledouble(raiz, nomes):
+            break
     return len(fs)
 
 
@@ -117,7 +139,7 @@ def janela():
     f = ttk.Frame(w, padding=16)
     f.grid()
 
-    ttk.Label(f, text="Apps para a Casio fx-CG50", font=("Segoe UI", 14, "bold")).grid(columnspan=2, sticky="w")
+    ttk.Label(f, text="Apps para a Casio fx-CG50", font=("Helvetica" if sys.platform == "darwin" else "Segoe UI", 14, "bold")).grid(columnspan=2, sticky="w")
     estado = tk.StringVar()
     ttk.Label(f, textvariable=estado, wraplength=420, justify="left").grid(columnspan=2, sticky="w", pady=(8, 8))
 
@@ -207,7 +229,8 @@ def janela():
             "Instalado",
             "Apps instaladas: %s.\n\n"
             "Antes de desligar o cabo, retira a calculadora em seguranca "
-            "(no Windows: \"Remover hardware com seguranca\" / Ejetar).\n\n"
+            "(no Windows: \"Remover hardware com seguranca\" / Ejetar; "
+            "no Mac: no Finder carrega no botao de ejetar ao lado da calculadora).\n\n"
             "Depois as apps aparecem no menu principal da calculadora." % nomes)
         bp.state(["!disabled"])
         atualizar()

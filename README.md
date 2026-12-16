@@ -22,7 +22,13 @@ O Windows pode avisar que o programa não é conhecido (SmartScreen): carrega em
 
 ## Instalar (Mac)
 
-Descarrega `Instalar-Apps-fxCG50-mac.zip` da página [Releases](../../releases), descompacta e abre a app. Os passos são os mesmos.
+Descarrega `Instalar-Apps-fxCG50-mac.zip` da página [Releases](../../releases) e descompacta (abre-se com duplo clique). Os passos são os mesmos do Windows; no fim, ejeta a calculadora no Finder.
+
+A app não está assinada pela Apple, por isso o macOS bloqueia-a da primeira vez:
+- carrega com o **botão direito** (ou Control + clique) em `Instalar-Apps-fxCG50` e escolhe **Abrir**, e depois **Abrir** outra vez;
+- se não aparecer a opção, vai a **Definições do Sistema → Privacidade e Segurança** e carrega em **Abrir mesmo assim**.
+
+Feita para Macs com Apple Silicon (M1 ou mais recente).
 Também funciona com Python 3: `python3 installer/build.py --sem-exe` e depois `python3 installer/instalar.py`.
 
 ## Instalar à mão

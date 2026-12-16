@@ -1,4 +1,4 @@
-# Gera o instalador: um so .exe com as 3 apps la dentro.
+# Gera o instalador: um so .exe (Windows) ou uma .app (Mac) com as 3 apps la dentro.
 #
 #   python installer/build.py          -> installer/payload/ e dist/Instalar-Apps-fxCG50.exe
 #   python installer/build.py --sem-exe -> so installer/payload/ (para testar instalar.py)
@@ -73,8 +73,10 @@ def gerar_payload():
 
 
 def gerar_exe():
+    # Windows: um so .exe. Mac: Instalar-Apps-fxCG50.app (o PyInstaller so faz .app em modo pasta).
+    modo = ["--onedir", "--osx-bundle-identifier", "pt.fxcg50.instalar"] if sys.platform == "darwin" else ["--onefile"]
     subprocess.check_call([
-        sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--onefile", "--windowed",
+        sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--windowed"] + modo + [
         "--name", "Instalar-Apps-fxCG50",
         "--add-data", PAYLOAD + os.pathsep + "payload",
         "--distpath", os.path.join(RAIZ, "dist"),
