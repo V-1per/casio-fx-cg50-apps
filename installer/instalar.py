@@ -220,17 +220,32 @@ def janela():
     estado = tk.StringVar()
     ttk.Label(f, textvariable=estado, wraplength=420, justify="left").grid(columnspan=2, sticky="w", pady=(8, 8))
 
+    ttk.Label(f, text="Versao (ve a versao do sistema na calculadora: MENU > Sistema > F4):").grid(columnspan=2, sticky="w")
+    tipo = tk.StringVar(value="icone")
+    ttk.Radiobutton(f, text="Com icone e setas (OS 3.60; nao funciona no OS 3.80)", value="icone",
+                    variable=tipo, command=lambda: atualizar()).grid(columnspan=2, sticky="w", padx=8)
+    ttk.Radiobutton(f, text="Texto, no Python da Casio (qualquer OS, tambem o 3.80)", value="texto",
+                    variable=tipo, command=lambda: atualizar()).grid(columnspan=2, sticky="w", padx=8, pady=(0, 8))
+
     ttk.Label(f, text="Escolhe as apps a instalar:").grid(columnspan=2, sticky="w")
-    escolha, estados = [], []
+    titulos = []
     for a in apps:
+        if a["titulo"] not in titulos:
+            titulos.append(a["titulo"])
+    escolha, estados, nomes_cb = [], [], []
+    for t in titulos:
         v = tk.BooleanVar(value=True)
-        tam = sum(ocupado(os.path.getsize(p)) for p in a["caminhos"].values())
-        ttk.Checkbutton(f, text="%s  (icone \"%s\", %s)" % (a["titulo"], a["menu"], kb(tam)),
-                        variable=v, command=lambda: atualizar()).grid(columnspan=2, sticky="w", padx=8)
+        tv = tk.StringVar()
+        ttk.Checkbutton(f, textvariable=tv, variable=v, command=lambda: atualizar()).grid(
+            columnspan=2, sticky="w", padx=8)
         ev = tk.StringVar()
         ttk.Label(f, textvariable=ev, foreground="#555555").grid(columnspan=2, sticky="w", padx=32)
         escolha.append(v)
         estados.append(ev)
+        nomes_cb.append(tv)
+
+    def app_de(t):
+        return [a for a in apps if a["titulo"] == t and a.get("tipo", "icone") == tipo.get()][0]
 
     info = tk.StringVar()
     ttk.Label(f, textvariable=info).grid(columnspan=2, sticky="w", pady=(8, 4))
@@ -247,11 +262,16 @@ def janela():
     calc = {"raiz": None}
 
     def escolhidas():
-        return [a for a, v in zip(apps, escolha) if v.get()]
+        return [app_de(t) for t, v in zip(titulos, escolha) if v.get()]
 
     def atualizar():
         r = calc["raiz"]
         sel = escolhidas()
+        for t, tv in zip(titulos, nomes_cb):
+            a = app_de(t)
+            tam = sum(ocupado(os.path.getsize(p)) for p in a["caminhos"].values())
+            onde = "icone \"%s\"" % a["menu"] if a.get("tipo", "icone") == "icone" else "Python: %s.py" % a["menu"]
+            tv.set("%s  (%s, %s)" % (t, onde, kb(tam)))
         if not r:
             info.set("")
             bi.state(["disabled"])
@@ -260,8 +280,8 @@ def janela():
                 ev.set("")
             return
         bv.state(["!disabled"])
-        for a, ev in zip(apps, estados):
-            ev.set("na calculadora: " + texto_estado(*estado_app(a, r)))
+        for t, ev in zip(titulos, estados):
+            ev.set("na calculadora: " + texto_estado(*estado_app(app_de(t), r)))
         livre = shutil.disk_usage(r).free
         prec = espaco_necessario(sel, r)
         info.set("Espaco livre: %s   Necessario: %s" % (kb(livre), kb(prec)))
@@ -287,7 +307,7 @@ def janela():
             procurar()
             return
         atualizar()
-        rel = relatorio(apps, r)
+        rel = relatorio([app_de(t) for t in titulos], r)
         if "INCOMPLETA" in rel or "diferente" in rel:
             rel += ("\n\nPara corrigir, escolhe essas apps e carrega em Instalar: "
                     "os ficheiros que faltam ou estao diferentes sao copiados de novo.")
@@ -327,14 +347,19 @@ def janela():
             atualizar()
             return
         nomes = ", ".join('"%s"' % a["menu"] for a in sel)
+        if tipo.get() == "texto":
+            depois = ("Para abrir: no menu da calculadora abre a app Python, escolhe o ficheiro "
+                      "(%s) e carrega em Run. Escreve o numero da opcao e EXE; 0 volta atras."
+                      % ", ".join(a["menu"] + ".py" for a in sel))
+        else:
+            depois = "Depois as apps aparecem no menu principal da calculadora."
         estado.set("Instalado e verificado: todos os ficheiros estao iguais aos originais.")
         messagebox.showinfo(
             "Instalado",
             "Apps instaladas e verificadas: %s.\n\n"
             "Antes de desligar o cabo, retira a calculadora em seguranca "
             "(no Windows: \"Remover hardware com seguranca\" / Ejetar; "
-            "no Mac: no Finder carrega no botao de ejetar ao lado da calculadora).\n\n"
-            "Depois as apps aparecem no menu principal da calculadora." % nomes)
+            "no Mac: no Finder carrega no botao de ejetar ao lado da calculadora).\n\n%s" % (nomes, depois))
         bp.state(["!disabled"])
         atualizar()
 

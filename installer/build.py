@@ -5,9 +5,11 @@
 #
 # Para cada app: copia do PythonExtra.g3a com nome e icone proprios (icon/patch_g3a.py) e
 # arranque direto do script (icon/patch_autorun.py), mais os .py de pxdist/ (com fim de linha LF).
+import ast
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -16,6 +18,61 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AQUI = os.path.join(RAIZ, "installer")
 PAYLOAD = os.path.join(AQUI, "payload")
 PYTHONEXTRA = os.path.join(RAIZ, "third_party", "PythonExtra", "PythonExtra.g3a")
+TEXTO = os.path.join(AQUI, "texto")
+
+# Versao de texto (Python da Casio, qualquer OS): modulos que precisam das setas ficam de fora,
+# e o motor de cada app (mal.py ou cel.py) passa a ter os menus de texto de texto/texto.py.
+SO_ICONE = {"sim", "simcore"}           # simulador de circuitos: so com setas
+MOTOR = {"mal", "cel"}
+# c08/c09: a grelha da matriz usa as setas; na versao de texto pergunta os campos um a um
+MATFORM = """
+
+def matform(tit, n, xs="I", un="A", bn="V", ex=None):
+    campos = []
+    for i in range(n):
+        for j in range(n + 1):
+            campos.append((("b%d (%s)" % (i + 1, bn)) if j == n else ("a%d%d (%s%d)" % (i + 1, j + 1, xs, j + 1)), "", ""))
+    form(tit, campos, lambda v: msolve(v, n, xs, un), ex=ex, txt=tuple(range(len(campos))))
+"""
+LANCADOR = """# %(nome)s: %(titulo)s, versao de texto (Python da Casio, funciona em qualquer OS).
+# Escolhe-se escrevendo o numero e EXE; 0 volta atras.
+from %(motor)s import menu
+
+ITENS = %(itens)r
+
+
+def abrir(nome):
+    import gc
+    try:
+        import sys
+        antes = set(sys.modules)
+    except Exception:
+        sys = None
+    try:
+        __import__(nome).main()
+    except Exception as e:
+        print("Erro: " + type(e).__name__ + ": " + str(e))
+        input("EXE=continuar ")
+    if sys:
+        for k in list(sys.modules):
+            if k not in antes and k != "%(motor)s":
+                del sys.modules[k]
+    gc.collect()
+
+
+def main():
+    sel = 0
+    while True:
+        k = menu("%(titulo)s", [t for t, n in ITENS], sel)
+        if k < 0:
+            print("Adeus!")
+            return
+        sel = k
+        abrir(ITENS[k][1])
+
+
+main()
+"""
 
 # pasta, nome no menu da calculadora (max 16), nome interno (max 11, comeca por @), g3a, script
 APPS = [
@@ -30,6 +87,57 @@ def carregar(caminho, nome):
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m
+
+
+def renomear_imports(src, mods):
+    """from X import ... -> from tX import ... ; import X -> import tX as X (so modulos da app)."""
+    def f1(m):
+        return m.group(1) + "from t" + m.group(2) + " import" if m.group(2) in mods else m.group(0)
+
+    def f2(m):
+        if m.group(2) not in mods:
+            return m.group(0)
+        return "%simport t%s as %s" % (m.group(1), m.group(2), (m.group(3) or m.group(2)))
+    # os ficheiros de pxdist juntam instrucoes com ";" na mesma linha
+    src = re.sub(r"(?m)(^[ \t]*|;[ \t]*)from (\w+) import", f1, src)
+    return re.sub(r"(?m)(^[ \t]*|;[ \t]*)import (\w+)(?: as (\w+))?(?=[ \t]*(?:;|$))", f2, src)
+
+
+def itens_do_lancador(src):
+    for n in ast.parse(src).body:
+        if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "ITENS":
+            return ast.literal_eval(n.value)
+    raise ValueError("ITENS nao encontrado")
+
+
+def gerar_texto(pasta, titulo, script, dst):
+    """Gera em dst a versao de texto da app. Devolve (nome do lancador, ficheiros)."""
+    pxd = os.path.join(RAIZ, "apps", pasta, "pxdist")
+    srcs = {f[:-3]: open(os.path.join(pxd, f), encoding="ascii").read().replace("\r\n", "\n")
+            for f in os.listdir(pxd) if f.endswith(".py")}
+    lanc = script[:-3]
+    mods = (set(srcs) - SO_ICONE - {lanc}) | {"gint"}
+    motor = [m for m in MOTOR if m in srcs][0]
+    texto = open(os.path.join(TEXTO, "texto.py"), encoding="ascii").read()
+    out = {"tgint": open(os.path.join(TEXTO, "tgint.py"), encoding="ascii").read()}
+    for m in sorted(mods - {"gint"}):
+        s = renomear_imports(srcs[m], mods)
+        if m == motor:
+            s = s + "\n\n" + texto
+        if "def matform(" in s:
+            s = s + MATFORM
+        out["t" + m] = s
+    itens = [(t, "t" + n) for t, n in itens_do_lancador(srcs[lanc]) if n not in SO_ICONE]
+    nome = lanc + "texto"
+    out[nome] = LANCADOR % {"nome": nome, "titulo": titulo, "itens": itens, "motor": "t" + motor}
+    ficheiros = []
+    for m in sorted(out):
+        assert len(m) <= 8, "nome comprido demais para a calculadora: " + m
+        out[m].encode("ascii")
+        compile(out[m], m, "exec")
+        open(os.path.join(dst, m + ".py"), "w", encoding="ascii", newline="\n").write(out[m])
+        ficheiros.append(m + ".py")
+    return nome + ".py", ficheiros
 
 
 def gerar_payload():
@@ -58,9 +166,17 @@ def gerar_payload():
                 open(os.path.join(dst, f), "wb").write(dados)
                 ficheiros.append(f)
         assert script in ficheiros, script
-        manifesto.append({"pasta": pasta, "titulo": titulo, "menu": menu, "ficheiros": ficheiros})
+        manifesto.append({"pasta": pasta, "titulo": titulo, "menu": menu, "tipo": "icone",
+                          "ficheiros": ficheiros})
         print("%-22s %3d ficheiros  %7d bytes" % (titulo, len(ficheiros),
               sum(os.path.getsize(os.path.join(dst, f)) for f in ficheiros)))
+        dt = dst + "-texto"
+        os.makedirs(dt)
+        lanc, ft = gerar_texto(pasta, titulo, script, dt)
+        manifesto.append({"pasta": pasta + "-texto", "titulo": titulo, "menu": lanc[:-3], "tipo": "texto",
+                          "ficheiros": ft})
+        print("%-22s %3d ficheiros  %7d bytes  (texto)" % (titulo, len(ft),
+              sum(os.path.getsize(os.path.join(dt, f)) for f in ft)))
     # ficheiros com o mesmo nome em apps diferentes tem de ser iguais (ex.: mal.py)
     vistos = {}
     for m in manifesto:

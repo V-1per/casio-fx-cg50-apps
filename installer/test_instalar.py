@@ -12,7 +12,9 @@ import instalar as I  # noqa: E402
 
 class TestInstalar(unittest.TestCase):
     def setUp(self):
-        self.apps = I.carregar_apps()
+        todas = I.carregar_apps()
+        self.apps = [a for a in todas if a["tipo"] == "icone"]
+        self.texto = [a for a in todas if a["tipo"] == "texto"]
         self.raiz = tempfile.mkdtemp()
         os.mkdir(os.path.join(self.raiz, "@MainMem"))
 
@@ -86,6 +88,20 @@ class TestInstalar(unittest.TestCase):
         os.rename(os.path.join(self.raiz, "MM.py"), os.path.join(self.raiz, "x.tmp"))
         os.rename(os.path.join(self.raiz, "x.tmp"), os.path.join(self.raiz, "MM.PY"))
         self.assertEqual(I.estado_app(mm, self.raiz)[0], "instalada")
+
+    def test_versao_texto(self):
+        self.assertEqual([a["menu"] for a in self.texto], ["CEtexto", "MAtexto", "MMtexto"])
+        for a in self.texto:
+            self.assertFalse(any(f.endswith(".g3a") for f in a["ficheiros"]))
+            for f in a["ficheiros"]:
+                self.assertLessEqual(len(f) - 3, 8, f)   # nomes curtos para o Python da Casio
+        # as duas versoes podem estar na mesma calculadora sem ficheiros em comum
+        ic = {f.lower() for f, _ in I.ficheiros_a_copiar(self.apps)}
+        tx = {f.lower() for f, _ in I.ficheiros_a_copiar(self.texto)}
+        self.assertEqual(ic & tx, set())
+        I.instalar(self.texto, self.raiz)
+        for a in self.texto:
+            self.assertEqual(I.estado_app(a, self.raiz)[0], "instalada")
 
 if __name__ == "__main__":
     unittest.main()
