@@ -10,6 +10,10 @@ Três apps para a calculadora **Casio fx-CG50**, cada uma com ícone próprio no
 
 Cada app tem **teoria**, **problemas resolvidos** (enunciado, método e resolução) e **calculadoras que mostram os passos**. Navega-se com as setas, EXE e EXIT.
 
+> **Atenção: por agora as apps não funcionam no OS 3.80 da calculadora.**
+> O PythonExtra, em que as apps correm, não arranca no OS 3.80: a app fica com o ecrã branco e volta ao menu, ou a calculadora reinicia. Funciona no OS 3.60 e 3.70. Para ver a versão: MENU → Sistema → F4 (Versão).
+> Quando houver um PythonExtra compatível com o 3.80, as apps e o instalador são atualizados.
+
 ## Instalar (Windows)
 
 1. Descarrega `Instalar-Apps-fxCG50.exe` da página [Releases](../../releases).
