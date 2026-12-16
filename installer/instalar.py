@@ -1,0 +1,220 @@
+# Instalador das apps para a Casio fx-CG50.
+# Procura uma fx-CG50 ligada por USB (modo "USB Flash"), deixa escolher as apps,
+# verifica se ha espaco e copia os ficheiros para a raiz da memoria da calculadora.
+import json
+import os
+import shutil
+import string
+import sys
+
+CLUSTER = 4096        # cada ficheiro ocupa pelo menos isto (arredondamento do FAT)
+MARGEM = 64 * 1024    # folga para a calculadora continuar a funcionar
+
+
+def pasta_payload():
+    base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(base, "payload")
+
+
+def carregar_apps():
+    p = pasta_payload()
+    apps = json.load(open(os.path.join(p, "apps.json")))
+    for a in apps:
+        a["caminhos"] = {f: os.path.join(p, a["pasta"], f) for f in a["ficheiros"]}
+    return apps
+
+
+# --- detetar a calculadora -------------------------------------------------------------
+def e_fxcg50(raiz):
+    """Uma fx-CG50 em modo USB Flash mostra a memoria principal como pasta @MainMem."""
+    try:
+        return os.path.isdir(os.path.join(raiz, "@MainMem"))
+    except OSError:
+        return False
+
+
+def unidades():
+    if os.name == "nt":
+        import ctypes
+        k = ctypes.windll.kernel32
+        k.SetErrorMode(1)  # sem janelas de erro do Windows para unidades vazias
+        mask = k.GetLogicalDrives()
+        out = []
+        for i, letra in enumerate(string.ascii_uppercase):
+            if mask & (1 << i):
+                raiz = letra + ":\\"
+                if k.GetDriveTypeW(ctypes.c_wchar_p(raiz)) == 2:  # removivel
+                    out.append(raiz)
+        return out
+    out = []
+    for base in ("/Volumes", "/media", "/run/media"):
+        if os.path.isdir(base):
+            for n in os.listdir(base):
+                p = os.path.join(base, n)
+                out.append(p)
+                if os.path.isdir(p) and base != "/Volumes":
+                    out += [os.path.join(p, m) for m in os.listdir(p)]
+    return out
+
+
+def procurar_calculadoras():
+    return [u for u in unidades() if e_fxcg50(u)]
+
+
+# --- espaco -------------------------------------------------------------------------------
+def ocupado(n):
+    return -(-n // CLUSTER) * CLUSTER
+
+
+def ficheiros_a_copiar(apps):
+    """{nome: origem}, sem repetir ficheiros partilhados (ex.: mal.py)."""
+    out = {}
+    for a in apps:
+        for f, src in a["caminhos"].items():
+            out.setdefault(f.lower(), (f, src))
+    return list(out.values())
+
+
+def espaco_necessario(apps, raiz):
+    """Bytes que faltam ocupar: ficheiros novos menos os que vao ser substituidos."""
+    total = 0
+    existentes = {n.lower(): n for n in os.listdir(raiz)} if raiz else {}
+    for f, src in ficheiros_a_copiar(apps):
+        total += ocupado(os.path.getsize(src))
+        if f.lower() in existentes:
+            try:
+                total -= ocupado(os.path.getsize(os.path.join(raiz, existentes[f.lower()])))
+            except OSError:
+                pass
+    return max(total, 0)
+
+
+def kb(n):
+    return "%d KB" % round(n / 1024)
+
+
+def instalar(apps, raiz, progresso=None):
+    fs = ficheiros_a_copiar(apps)
+    for i, (f, src) in enumerate(fs):
+        dst = os.path.join(raiz, f)
+        shutil.copyfile(src, dst)
+        if os.path.getsize(dst) != os.path.getsize(src):
+            raise IOError("a copia de %s falhou" % f)
+        if progresso:
+            progresso(i + 1, len(fs), f)
+    return len(fs)
+
+
+# --- janela -------------------------------------------------------------------------------
+def janela():
+    import tkinter as tk
+    from tkinter import messagebox, ttk
+
+    apps = carregar_apps()
+    w = tk.Tk()
+    w.title("Instalar apps na Casio fx-CG50")
+    w.resizable(False, False)
+    f = ttk.Frame(w, padding=16)
+    f.grid()
+
+    ttk.Label(f, text="Apps para a Casio fx-CG50", font=("Segoe UI", 14, "bold")).grid(columnspan=2, sticky="w")
+    estado = tk.StringVar()
+    ttk.Label(f, textvariable=estado, wraplength=420, justify="left").grid(columnspan=2, sticky="w", pady=(8, 8))
+
+    ttk.Label(f, text="Escolhe as apps a instalar:").grid(columnspan=2, sticky="w")
+    escolha = []
+    for a in apps:
+        v = tk.BooleanVar(value=True)
+        tam = sum(ocupado(os.path.getsize(p)) for p in a["caminhos"].values())
+        ttk.Checkbutton(f, text="%s  (icone \"%s\", %s)" % (a["titulo"], a["menu"], kb(tam)),
+                        variable=v, command=lambda: atualizar()).grid(columnspan=2, sticky="w", padx=8)
+        escolha.append(v)
+
+    info = tk.StringVar()
+    ttk.Label(f, textvariable=info).grid(columnspan=2, sticky="w", pady=(8, 4))
+    barra = ttk.Progressbar(f, length=420, mode="determinate")
+    barra.grid(columnspan=2, pady=4)
+    bp = ttk.Button(f, text="Procurar de novo", command=lambda: procurar())
+    bi = ttk.Button(f, text="Instalar", command=lambda: fazer())
+    bp.grid(row=99, column=0, sticky="w", pady=(8, 0))
+    bi.grid(row=99, column=1, sticky="e", pady=(8, 0))
+    calc = {"raiz": None}
+
+    def escolhidas():
+        return [a for a, v in zip(apps, escolha) if v.get()]
+
+    def atualizar():
+        r = calc["raiz"]
+        sel = escolhidas()
+        if not r:
+            info.set("")
+            bi.state(["disabled"])
+            return
+        livre = shutil.disk_usage(r).free
+        prec = espaco_necessario(sel, r)
+        info.set("Espaco livre: %s   Necessario: %s" % (kb(livre), kb(prec)))
+        bi.state(["!disabled"] if sel else ["disabled"])
+
+    def procurar():
+        cs = procurar_calculadoras()
+        calc["raiz"] = cs[0] if cs else None
+        if not cs:
+            estado.set("Nao encontrei nenhuma Casio fx-CG50.\n\n"
+                       "1. Liga a calculadora ao computador com o cabo USB.\n"
+                       "2. Na calculadora escolhe \"USB Flash\" (tecla F1).\n"
+                       "3. Espera que apareca no computador e carrega em \"Procurar de novo\".")
+        else:
+            estado.set("Calculadora encontrada em %s" % cs[0] +
+                       ("  (ha mais do que uma; uso a primeira)" if len(cs) > 1 else ""))
+        atualizar()
+
+    def fazer():
+        r = calc["raiz"]
+        sel = escolhidas()
+        if not r or not e_fxcg50(r):
+            messagebox.showerror("Calculadora", "A calculadora ja nao esta ligada. Liga-a e procura de novo.")
+            procurar()
+            return
+        livre = shutil.disk_usage(r).free
+        prec = espaco_necessario(sel, r)
+        if prec + MARGEM > livre:
+            messagebox.showerror(
+                "Sem espaco",
+                "Nao ha espaco na calculadora para instalar estas apps.\n\n"
+                "Espaco livre: %s\nNecessario: %s (mais %s de folga)\n\n"
+                "Escolhe menos apps ou apaga ficheiros da calculadora (por exemplo programas "
+                "que ja nao usas) e tenta outra vez. Nada foi instalado." % (kb(livre), kb(prec), kb(MARGEM)))
+            return
+        bi.state(["disabled"])
+        bp.state(["disabled"])
+
+        def prog(i, n, nome):
+            barra["maximum"] = n
+            barra["value"] = i
+            estado.set("A copiar %s (%d de %d)..." % (nome, i, n))
+            w.update()
+
+        try:
+            instalar(sel, r, prog)
+        except Exception as e:  # noqa: BLE001
+            messagebox.showerror("Erro", "A instalacao falhou: %s" % e)
+            bp.state(["!disabled"])
+            atualizar()
+            return
+        nomes = ", ".join('"%s"' % a["menu"] for a in sel)
+        estado.set("Instalado!")
+        messagebox.showinfo(
+            "Instalado",
+            "Apps instaladas: %s.\n\n"
+            "Antes de desligar o cabo, retira a calculadora em seguranca "
+            "(no Windows: \"Remover hardware com seguranca\" / Ejetar).\n\n"
+            "Depois as apps aparecem no menu principal da calculadora." % nomes)
+        bp.state(["!disabled"])
+        atualizar()
+
+    procurar()
+    w.mainloop()
+
+
+if __name__ == "__main__":
+    janela()

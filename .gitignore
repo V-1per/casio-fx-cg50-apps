@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+build/
+dist/
+installer/payload/
+preview/
+*.log
+*log.txt

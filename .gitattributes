@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.g3a binary
+*.png binary
+*.exe binary
