@@ -1,6 +1,6 @@
-# Testa a versao de texto das apps (installer/payload/*-texto) no PC.
+# Testa a versao LITE das apps (installer/payload/*-lite) no PC.
 # Simula o utilizador: responde a cada input() pelo texto da pergunta.
-#   python installer/build.py --sem-exe && python installer/test_texto.py
+#   python installer/build.py --sem-exe && python installer/test_lite.py
 import builtins
 import glob
 import os
@@ -15,7 +15,7 @@ class Fim(Exception):
 
 
 class Utilizador:
-    """Responde as perguntas da versao de texto. menus: fila de escolhas para os menus."""
+    """Responde as perguntas da versao LITE. menus: fila de escolhas para os menus."""
 
     def __init__(self, W):
         self.W = W
@@ -66,14 +66,12 @@ def correr(u, f):
 def testar_app(pasta):
     erros = []
     sys.path.insert(0, pasta)
-    for k in [k for k in sys.modules if k.startswith("t") and k not in ("this", "token", "tokenize", "types", "traceback", "textwrap", "threading", "time", "tempfile")]:
-        pass
-    motor = __import__("tcel" if os.path.exists(os.path.join(pasta, "tcel.py")) else "tmal")
+    motor = __import__("lcel" if os.path.exists(os.path.join(pasta, "lcel.py")) else "lmal")
     u = Utilizador(motor.W)
     builtins_input, builtins_print = builtins.input, builtins.print
     builtins.input, builtins.print = u.input, u.print
     try:
-        mods = sorted(os.path.basename(f)[:-3] for f in glob.glob(os.path.join(pasta, "t*.py")))
+        mods = sorted(os.path.basename(f)[:-3] for f in glob.glob(os.path.join(pasta, "l*.py")))
         for nome in mods:
             m = __import__(nome)
             teo, pr, calc = getattr(m, "TEORIA", []), getattr(m, "PR", []), getattr(m, "CALC", [])
@@ -95,7 +93,7 @@ def testar_app(pasta):
             except Exception as e:  # noqa: BLE001
                 erros.append("%s: %s: %s" % (nome, type(e).__name__, e))
         # o lancador: abre cada capitulo e volta
-        lanc = [f for f in os.listdir(pasta) if f.endswith("texto.py")][0]
+        lanc = [f for f in os.listdir(pasta) if f.endswith("lite.py")][0]
         u.menus = [str(i + 1) for i in range(20)]
         try:
             exec(compile(open(os.path.join(pasta, lanc)).read(), lanc, "exec"), {"__name__": "__main__"})
@@ -116,7 +114,9 @@ def testar_app(pasta):
 
 def main():
     falhou = False
-    for pasta in sorted(glob.glob(os.path.join(PAYLOAD, "*-texto"))):
+    pastas = sorted(glob.glob(os.path.join(PAYLOAD, "*-lite")))
+    assert len(pastas) == 3, "faltam as pastas LITE: corre primeiro python installer/build.py --sem-exe"
+    for pasta in pastas:
         erros, n, nl = testar_app(pasta)
         print("%-30s %5d perguntas %6d linhas  %s" % (os.path.basename(pasta), n, nl,
               "OK" if not erros else "%d ERROS" % len(erros)))

@@ -10,9 +10,12 @@
 # - A rotina: chama 0x321b2c como antes; poe fileselect->selected_file = strdup("/MM.py");
 #   escreve na pilha do main() um evento falso JFILESELECT_VALIDATED (tipo no global 0x810189e)
 #   e chama o tratador de eventos 0x321c44 como o main() faz. O tratador faz o mesmo que faria
-#   com um ficheiro escolhido: "import MM". Quando a app acaba (EXIT), poe sair = 1 e volta ao
-#   main() em 0x32addc: o PythonExtra fecha e a calculadora volta ao menu principal.
-# - A rotina (~110 bytes) fica por cima da mensagem de um assert interno do MicroPython em 0x33844c
+#   com um ficheiro escolhido: "import MM". Quando a app acaba (EXIT), chama gint_osmenu()
+#   (0x32778c, o mesmo que a tecla MENU): a calculadora volta ao menu principal com o add-in
+#   suspenso. Ao abrir o icone outra vez, a rotina continua e corre a app de novo.
+#   (Antes o main() terminava; o sistema da Casio falha a primeira vez que se reabre um add-in
+#   que terminou, e por isso as vezes o icone voltava logo ao menu.)
+# - A rotina (~120 bytes) fica por cima da mensagem de um assert interno do MicroPython em 0x33844c
 #   (so e mostrada se o proprio MicroPython tiver um bug).
 import struct
 import sys
@@ -23,7 +26,7 @@ F_ORIG = 0x321b2c        # funcao chamada originalmente
 STRDUP = 0x32852c
 VALID = 0x810189e        # uint16 JFILESELECT_VALIDATED
 HANDLER = 0x321c44       # tratador de eventos chamado pelo main()
-CHECK = 0x32addc         # no main(), logo a seguir a chamada do tratador (testa "sair")
+OSMENU = 0x32778c        # gint_osmenu(): o que a tecla MENU faz (vai ao menu sem fechar o add-in)
 A = 0x33844c             # onde fica a rotina (mensagem de assert)
 ASSERT_MSG = b"(MICROPY_PY_BUILTINS_BYTEARRAY && mp_obj_is_type(self_in, &mp_type_bytearray))"
 
@@ -32,6 +35,8 @@ EXPECT = {
     0x32adaa: "d84a d15b dc5c 5583 410b 5481 62f3 5481 722c 4c0b eb00",
     0x32adbe: "eb00 69f3 7910 60b3 8093 61f3 d056 7113 54fb 55fc 56fd 57fe 1f11 400b 2fb2 8493 2008 8dea",
     0x32af24: "0032 1c44",
+    0x32778c: "4f22 e610 d008 7fe8 64f3 e500 400b 7408 51f5 d006 d406",
+    0x3277bc: "0032 5c94",
     0x321cbe: "d167 6111 611d 3190 8f55 e200 dc5f 51c3 511f",
 }
 
@@ -42,13 +47,14 @@ def rotina(path):
         0xD000,  # mov.l P_F,r0             (disp preenchido abaixo)
         0x400B,  # jsr @r0                  ; 0x321b2c(cena, fileselect), como no original
         0x0009,  # nop
+        0x4F26,  # lds.l @r15+,pr           ; pilha igual a do main() (nunca voltamos ao main)
+        # CICLO (indice 5): corre a app; no fim vai ao menu sem fechar o add-in
         0xD400,  # mov.l P_STR,r4
         0xD000,  # mov.l P_STRDUP,r0
         0x400B,  # jsr @r0                  ; r0 = strdup("/MM.py")
         0x0009,  # nop
         0x5183,  # mov.l @(12,r8),r1        ; r8 = PE; r1 = PE.fileselect
         0x110F,  # mov.l r0,@(60,r1)        ; fileselect->selected_file = r0
-        0x4F26,  # lds.l @r15+,pr           ; pilha igual a do main()
         0x62F3,  # mov r15,r2
         0x722C,  # add #44,r2               ; evento do main() em sp+44
         0xE100,  # mov #0,r1
@@ -76,15 +82,18 @@ def rotina(path):
         0xD000,  # mov.l P_HANDLER,r0
         0x400B,  # jsr @r0                  ; corre "import MM" (volta quando a app acaba)
         0x0009,  # nop
-        0xE001,  # mov #1,r0
-        0x8093,  # mov.b r0,@(3,r9)         ; sair = 1 -> o main() acaba -> menu da calculadora
-        0xD000,  # mov.l P_CHECK,r0
-        0x402B,  # jmp @r0                  ; 0x32addc: o main() ve sair=1 e termina
+        0xD000,  # mov.l P_OSMENU,r0
+        0x400B,  # jsr @r0                  ; gint_osmenu(): menu da calculadora, add-in suspenso
+        0x0009,  # nop
+        0xA000,  # bra CICLO                ; ao voltar ao icone, a app recomeca
         0x0009,  # nop
     ]
+    CICLO = 5
+    BRA = 40
+    code[BRA] |= ((CICLO - BRA - 2) & 0xFFF)
     pool = [("F", F_ORIG), ("STR", None), ("STRDUP", STRDUP), ("VALID", VALID),
-            ("HANDLER", HANDLER), ("CHECK", CHECK)]
-    use = {1: "F", 4: "STR", 5: "STRDUP", 17: "VALID", 34: "HANDLER", 39: "CHECK"}
+            ("HANDLER", HANDLER), ("OSMENU", OSMENU)]
+    use = {1: "F", 5: "STR", 6: "STRDUP", 17: "VALID", 34: "HANDLER", 37: "OSMENU"}
     for idx in use:
         assert code[idx] & 0xF0FF == 0xD000, idx
     n = len(code) * 2

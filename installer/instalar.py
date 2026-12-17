@@ -222,9 +222,9 @@ def janela():
 
     ttk.Label(f, text="Versao (ve a versao do sistema na calculadora: MENU > Sistema > F4):").grid(columnspan=2, sticky="w")
     tipo = tk.StringVar(value="icone")
-    ttk.Radiobutton(f, text="Com icone e setas (OS 3.60 e 3.70; nao funciona no OS 3.80)", value="icone",
+    ttk.Radiobutton(f, text="Normal: com icone e setas (OS 3.60 e 3.70; nao funciona no OS 3.80)", value="icone",
                     variable=tipo, command=lambda: atualizar()).grid(columnspan=2, sticky="w", padx=8)
-    ttk.Radiobutton(f, text="Texto, no Python da Casio (qualquer OS, tambem o 3.80)", value="texto",
+    ttk.Radiobutton(f, text="LITE: texto, no Python da Casio (qualquer OS, tambem o 3.80)", value="lite",
                     variable=tipo, command=lambda: atualizar()).grid(columnspan=2, sticky="w", padx=8, pady=(0, 8))
 
     ttk.Label(f, text="Escolhe as apps a instalar:").grid(columnspan=2, sticky="w")
@@ -347,7 +347,7 @@ def janela():
             atualizar()
             return
         nomes = ", ".join('"%s"' % a["menu"] for a in sel)
-        if tipo.get() == "texto":
+        if tipo.get() == "lite":
             depois = ("Para abrir: no menu da calculadora abre a app Python, escolhe o ficheiro "
                       "(%s) e carrega em Run. Escreve o numero da opcao e EXE; 0 volta atras."
                       % ", ".join(a["menu"] + ".py" for a in sel))

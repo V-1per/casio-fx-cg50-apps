@@ -18,13 +18,13 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AQUI = os.path.join(RAIZ, "installer")
 PAYLOAD = os.path.join(AQUI, "payload")
 PYTHONEXTRA = os.path.join(RAIZ, "third_party", "PythonExtra", "PythonExtra.g3a")
-TEXTO = os.path.join(AQUI, "texto")
+LITE = os.path.join(AQUI, "lite")
 
-# Versao de texto (Python da Casio, qualquer OS): modulos que precisam das setas ficam de fora,
-# e o motor de cada app (mal.py ou cel.py) passa a ter os menus de texto de texto/texto.py.
+# Versao LITE (texto, no Python da Casio, qualquer OS): modulos que precisam das setas ficam de fora,
+# e o motor de cada app (mal.py ou cel.py) passa a ter os menus de texto de lite/lite.py.
 SO_ICONE = {"sim", "simcore"}           # simulador de circuitos: so com setas
 MOTOR = {"mal", "cel"}
-# c08/c09: a grelha da matriz usa as setas; na versao de texto pergunta os campos um a um
+# c08/c09: a grelha da matriz usa as setas; na versao LITE pergunta os campos um a um
 MATFORM = """
 
 def matform(tit, n, xs="I", un="A", bn="V", ex=None):
@@ -34,7 +34,7 @@ def matform(tit, n, xs="I", un="A", bn="V", ex=None):
             campos.append((("b%d (%s)" % (i + 1, bn)) if j == n else ("a%d%d (%s%d)" % (i + 1, j + 1, xs, j + 1)), "", ""))
     form(tit, campos, lambda v: msolve(v, n, xs, un), ex=ex, txt=tuple(range(len(campos))))
 """
-LANCADOR = """# %(nome)s: %(titulo)s, versao de texto (Python da Casio, funciona em qualquer OS).
+LANCADOR = """# %(nome)s: %(titulo)s, versao LITE (texto, no Python da Casio, funciona em qualquer OS).
 # Escolhe-se escrevendo o numero e EXE; 0 volta atras.
 from %(motor)s import menu
 
@@ -90,14 +90,14 @@ def carregar(caminho, nome):
 
 
 def renomear_imports(src, mods):
-    """from X import ... -> from tX import ... ; import X -> import tX as X (so modulos da app)."""
+    """from X import ... -> from lX import ... ; import X -> import lX as X (so modulos da app)."""
     def f1(m):
-        return m.group(1) + "from t" + m.group(2) + " import" if m.group(2) in mods else m.group(0)
+        return m.group(1) + "from l" + m.group(2) + " import" if m.group(2) in mods else m.group(0)
 
     def f2(m):
         if m.group(2) not in mods:
             return m.group(0)
-        return "%simport t%s as %s" % (m.group(1), m.group(2), (m.group(3) or m.group(2)))
+        return "%simport l%s as %s" % (m.group(1), m.group(2), (m.group(3) or m.group(2)))
     # os ficheiros de pxdist juntam instrucoes com ";" na mesma linha
     src = re.sub(r"(?m)(^[ \t]*|;[ \t]*)from (\w+) import", f1, src)
     return re.sub(r"(?m)(^[ \t]*|;[ \t]*)import (\w+)(?: as (\w+))?(?=[ \t]*(?:;|$))", f2, src)
@@ -110,26 +110,26 @@ def itens_do_lancador(src):
     raise ValueError("ITENS nao encontrado")
 
 
-def gerar_texto(pasta, titulo, script, dst):
-    """Gera em dst a versao de texto da app. Devolve (nome do lancador, ficheiros)."""
+def gerar_lite(pasta, titulo, script, dst):
+    """Gera em dst a versao LITE da app (prefixo "l" nos modulos). Devolve (nome do lancador, ficheiros)."""
     pxd = os.path.join(RAIZ, "apps", pasta, "pxdist")
     srcs = {f[:-3]: open(os.path.join(pxd, f), encoding="ascii").read().replace("\r\n", "\n")
             for f in os.listdir(pxd) if f.endswith(".py")}
     lanc = script[:-3]
     mods = (set(srcs) - SO_ICONE - {lanc}) | {"gint"}
     motor = [m for m in MOTOR if m in srcs][0]
-    texto = open(os.path.join(TEXTO, "texto.py"), encoding="ascii").read()
-    out = {"tgint": open(os.path.join(TEXTO, "tgint.py"), encoding="ascii").read()}
+    texto = open(os.path.join(LITE, "lite.py"), encoding="ascii").read()
+    out = {"lgint": open(os.path.join(LITE, "lgint.py"), encoding="ascii").read()}
     for m in sorted(mods - {"gint"}):
         s = renomear_imports(srcs[m], mods)
         if m == motor:
             s = s + "\n\n" + texto
         if "def matform(" in s:
             s = s + MATFORM
-        out["t" + m] = s
-    itens = [(t, "t" + n) for t, n in itens_do_lancador(srcs[lanc]) if n not in SO_ICONE]
-    nome = lanc + "texto"
-    out[nome] = LANCADOR % {"nome": nome, "titulo": titulo, "itens": itens, "motor": "t" + motor}
+        out["l" + m] = s
+    itens = [(t, "l" + n) for t, n in itens_do_lancador(srcs[lanc]) if n not in SO_ICONE]
+    nome = lanc + "lite"
+    out[nome] = LANCADOR % {"nome": nome, "titulo": titulo, "itens": itens, "motor": "l" + motor}
     ficheiros = []
     for m in sorted(out):
         assert len(m) <= 8, "nome comprido demais para a calculadora: " + m
@@ -170,12 +170,12 @@ def gerar_payload():
                           "ficheiros": ficheiros})
         print("%-22s %3d ficheiros  %7d bytes" % (titulo, len(ficheiros),
               sum(os.path.getsize(os.path.join(dst, f)) for f in ficheiros)))
-        dt = dst + "-texto"
+        dt = dst + "-lite"
         os.makedirs(dt)
-        lanc, ft = gerar_texto(pasta, titulo, script, dt)
-        manifesto.append({"pasta": pasta + "-texto", "titulo": titulo, "menu": lanc[:-3], "tipo": "texto",
+        lanc, ft = gerar_lite(pasta, titulo, script, dt)
+        manifesto.append({"pasta": pasta + "-lite", "titulo": titulo, "menu": lanc[:-3], "tipo": "lite",
                           "ficheiros": ft})
-        print("%-22s %3d ficheiros  %7d bytes  (texto)" % (titulo, len(ft),
+        print("%-22s %3d ficheiros  %7d bytes  (LITE)" % (titulo, len(ft),
               sum(os.path.getsize(os.path.join(dt, f)) for f in ft)))
     # ficheiros com o mesmo nome em apps diferentes tem de ser iguais (ex.: mal.py)
     vistos = {}

@@ -1,6 +1,6 @@
-# texto: versao de texto da interface (menus, paginas, formularios) para o Python da Casio.
+# lite: versao LITE (texto) da interface (menus, paginas, formularios) para o Python da Casio.
 # O build junta este ficheiro ao fim de mal.py (que fica com as contas: val, eng, wrap...)
-# e grava o resultado como tmal.py. As funcoes daqui substituem as de setas.
+# e grava o resultado como lmal.py (ou lcel.py). As funcoes daqui substituem as de setas.
 # O Python da Casio nao le teclas: escolhe-se escrevendo um numero e EXE.
 
 W = 29      # caracteres por linha no ecra do Python da Casio
@@ -63,7 +63,7 @@ def _texto(txt):
 
 
 def key():
-    raise Exception("sem teclas na versao de texto")
+    raise Exception("sem teclas na versao LITE")
 
 
 def menu(tit, ops, sel=0):
@@ -90,7 +90,7 @@ def pages(tit, P, i=0):
         t, draw, txt = P[i]
         _tit(t + ("  (%d/%d)" % (i + 1, len(P)) if len(P) > 1 else ""))
         if draw:
-            _out("[figura so na versao com icone]")
+            _out("[figura so na versao normal]")
         _texto(txt)
         if len(P) == 1:
             _ask("EXE=voltar ")

@@ -1,4 +1,4 @@
-# tgint: substituto do modulo gint do PythonExtra para o Python da Casio (versao de texto).
+# lgint: substituto do modulo gint do PythonExtra para o Python da Casio (versao LITE).
 # So existe para os capitulos poderem ser importados: os desenhos nao sao mostrados.
 # Gerado a partir de pxemu/gint.py.
 
