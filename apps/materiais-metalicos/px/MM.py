@@ -102,3 +102,11 @@ try:
 except Exception as e:
     erro(e)
 log("MM.py terminou")
+
+# Ao sair (EXIT) o PythonExtra fica suspenso no menu da calculadora e, ao abrir o icone outra vez,
+# volta a fazer "import MM". Esquecer este modulo faz esse import correr a app de novo.
+try:
+    import sys
+    del sys.modules[__name__]
+except Exception:
+    pass

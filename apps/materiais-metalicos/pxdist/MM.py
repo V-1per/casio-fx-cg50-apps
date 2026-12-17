@@ -59,3 +59,7 @@ try:
 except Exception as e:
  erro(e)
 log("MM.py terminou")
+try:
+ import sys; del sys.modules[__name__]
+except Exception:
+ pass
