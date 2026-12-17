@@ -176,5 +176,25 @@ class TestTensao(unittest.TestCase):
         self.assertAlmostEqual(u4, 5.6, delta=0.05)
 
 
+
+class TestTeclas(unittest.TestCase):
+    def test_val(self):
+        import mal
+        self.assertEqual(mal.val("sqrt(9"), 3.0)
+        self.assertAlmostEqual(mal.val("2*pi"), 6.2831853, 6)
+        self.assertEqual(mal.val("340k"), 340000.0)
+        self.assertEqual(mal.val("200G"), 2e11)
+
+    def test_junta(self):
+        import mal
+        self.assertEqual(mal.junta("2", "pi"), "2*pi")
+        self.assertEqual(mal.junta("2", "sqrt("), "2*sqrt(")
+        self.assertEqual(mal.junta("", "*pi/30"), "")
+        self.assertEqual(mal.junta("25", "m"), "25m")
+        self.assertEqual(mal.junta("2*pi", "sqrt("), "2*pi*sqrt(")
+        self.assertEqual(mal.junta("4t", "pi"), "4t*pi")
+        self.assertAlmostEqual(mal.val(mal.junta("300", "*pi/30")), 31.4159265, 6)
+
+
 if __name__ == "__main__":
     unittest.main()

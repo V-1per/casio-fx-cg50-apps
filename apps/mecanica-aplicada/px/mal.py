@@ -249,7 +249,43 @@ def chapter(tit, TEO, PR, CALC):
 
 
 # ---------------------------------------------------------------- numeros
-_PRE = {KEY_F1: "k", KEY_F2: "M", KEY_F3: "m", KEY_F4: "u", KEY_F5: "n", KEY_F6: "p"}
+_FK = (KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_F5, KEY_F6)
+_PRE = {}
+_FL = []
+FB = 15        # altura da barra das teclas F1-F6 nas calculadoras
+
+
+def teclas(t):
+    """Escolhe o que F1..F6 escrevem nas calculadoras: 6 pares (rotulo, texto).
+    Cada app chama isto no arranque (o mal.py e o mesmo em todas as apps)."""
+    _PRE.clear()
+    del _FL[:]
+    for i in range(6):
+        _PRE[_FK[i]] = t[i][1]
+        _FL.append(t[i][0])
+
+
+teclas((("k", "k"), ("M", "M"), ("m", "m"), ("u", "u"), ("n", "n"), ("p", "p")))
+
+
+def fbar(y):
+    """Barra com o que faz cada tecla F1..F6 (como nos menus da Casio)."""
+    w = DWIDTH // 6
+    for i in range(6):
+        x = i * w
+        drect(x + 1, y, x + w - 2, y + FB - 2, AZUL)
+        dtext(x + (w - tw(_FL[i])) // 2, y + 1, C_WHITE, _FL[i])
+
+
+def junta(s, t):
+    """Acrescenta o texto de uma tecla F ao campo s, com * quando e preciso (2pi -> 2*pi)."""
+    if t[0] == "*" and not s:
+        return s
+    if t not in _N and t[0].isalpha() and s and (s[-1] in "0123456789.)t" or s[-2:] == "pi"):
+        t = "*" + t
+    return s + t
+
+
 _CH = {KEY_DOT: ".", KEY_EXP: "e", KEY_NEG: "-", KEY_SUB: "-", KEY_ADD: "+",
        KEY_MUL: "*", KEY_DIV: "/", KEY_LEFTP: "(", KEY_RIGHTP: ")", KEY_POWER: "^",
        KEY_XOT: "t", KEY_SIN: "sin(", KEY_COS: "cos(", KEY_TAN: "tan(", KEY_SQUARE: "^2", KEY_COMMA: ","}
@@ -266,6 +302,7 @@ def val(s):
             o = o + "*" + c
         else:
             o = o + c
+    o = o + ")" * max(0, o.count("(") - o.count(")"))   # sqrt(9 -> sqrt(9)
     from math import pi, sqrt
     g = dict(_N)
     g["pi"] = pi
@@ -369,12 +406,12 @@ def form(tit, campos, fn, draw=None, ex=None, txt=(), ini=None):
         y = TOP + 3
         if ex:
             y, nl = exbox(y, ex, ei, eoff)
-        rows_free = (DHEIGHT - BOT - 14 - y) // 18
-        if draw and draw_h(draw) + 2 + 18 * min(len(campos), 3) <= DHEIGHT - BOT - 14 - y:
+        rows_free = (DHEIGHT - BOT - FB - 14 - y) // 18
+        if draw and draw_h(draw) + 2 + 18 * min(len(campos), 3) <= DHEIGHT - BOT - FB - 14 - y:
             h = draw_h(draw)
             draw(0, y, DWIDTH, h)
             y = y + h + 2
-            rows_free = (DHEIGHT - BOT - 14 - y) // 18
+            rows_free = (DHEIGHT - BOT - FB - 14 - y) // 18
         rows = max(1, min(len(campos), rows_free))
         if sel < top:
             top = sel
@@ -394,12 +431,13 @@ def form(tit, campos, fn, draw=None, ex=None, txt=(), ini=None):
         if top + rows < len(campos):
             dtext(DWIDTH - 10, y + rows * 18 - 10, CINZAE, "v")
         yh = y + rows * 18 + 3
-        if sel < len(campos) and campos[sel][2] and yh < DHEIGHT - BOT - 11:
+        if sel < len(campos) and campos[sel][2] and yh < DHEIGHT - BOT - FB - 11:
             dtext(8, yh, CINZAE, fit(campos[sel][2], DWIDTH - 16))
+        fbar(DHEIGHT - BOT - FB)
         if ex:
             foot("^v campo  <-> exerc.  OPTN dados  EXE calc")
         else:
-            foot("^v campo F1k F2M F3m F4u F5n F6p EXE calc")
+            foot("^v campo   F1-F6 atalhos   EXE calcular")
         dupdate()
         k, sh = key()
         d = keycode_digit(k)
@@ -427,7 +465,7 @@ def form(tit, campos, fn, draw=None, ex=None, txt=(), ini=None):
         elif d >= 0:
             v[sel] = (v[sel] if v[sel] != "0" else "") + str(d)
         elif k in _PRE:
-            v[sel] = v[sel] + _PRE[k]
+            v[sel] = junta(v[sel], _PRE[k])
         elif k in _CH:
             v[sel] = v[sel] + _CH[k]
         elif k == KEY_EXE:

@@ -81,7 +81,8 @@ def abrir(nome):
 
 def main():
     try:
-        from mal import menu
+        from mal import menu, teclas
+        teclas((("pi", "pi"), ("sqrt", "sqrt("), ("x^2", "^2"), ("m", "m"), ("k", "k"), ("rpm", "*pi/30")))
     except Exception as e:
         erro(e)
         return

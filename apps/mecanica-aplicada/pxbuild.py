@@ -39,7 +39,8 @@ def main():
             print("ERRO", p.name, e)
             ok = False
             out = code
-        (OUT / p.name).write_text(out, encoding="ascii", newline="\n")
+        with open(OUT / p.name, "w", encoding="ascii", newline="\n") as f:  # Python 3.9 nao tem newline= em write_text
+            f.write(out)
         a, b = len(code.encode()), len(out.encode())
         tot_in += a
         tot_out += b
