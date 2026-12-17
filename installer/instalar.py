@@ -222,7 +222,7 @@ def janela():
 
     ttk.Label(f, text="Versao (ve a versao do sistema na calculadora: MENU > Sistema > F4):").grid(columnspan=2, sticky="w")
     tipo = tk.StringVar(value="icone")
-    ttk.Radiobutton(f, text="Com icone e setas (OS 3.60; nao funciona no OS 3.80)", value="icone",
+    ttk.Radiobutton(f, text="Com icone e setas (OS 3.60 e 3.70; nao funciona no OS 3.80)", value="icone",
                     variable=tipo, command=lambda: atualizar()).grid(columnspan=2, sticky="w", padx=8)
     ttk.Radiobutton(f, text="Texto, no Python da Casio (qualquer OS, tambem o 3.80)", value="texto",
                     variable=tipo, command=lambda: atualizar()).grid(columnspan=2, sticky="w", padx=8, pady=(0, 8))

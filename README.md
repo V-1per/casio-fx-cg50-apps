@@ -21,7 +21,7 @@ Há duas versões das apps, e a que funciona depende da versão do sistema opera
 
 | OS da calculadora | Versão a instalar |
 |---|---|
-| 3.60 (testado) | **Com ícone e setas**: cada app tem ícone no menu principal |
+| 3.60 ou 3.70 (testados) | **Com ícone e setas**: cada app tem ícone no menu principal |
 | 3.80 | **Texto**: o PythonExtra não arranca no OS 3.80 (fica com o ecrã branco e volta ao menu, ou a calculadora reinicia), por isso só funciona a versão de texto |
 | outra / não sei | experimenta a versão com ícone; se não abrir, instala a de texto |
 
