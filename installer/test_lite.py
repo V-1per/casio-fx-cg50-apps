@@ -38,15 +38,15 @@ class Utilizador:
         if self.n > 5000:
             raise Fim("perguntas demais (ciclo?)")
         self.print(p)
-        if p.startswith("Numero"):
+        if p.startswith("Num"):
             return self.menus.pop(0) if self.menus else "0"
-        if p.startswith("0=sair?"):
+        if p.startswith("Ex?"):
             self.escolhas += 1
             self.usou = False
             return {1: "1", 2: ""}.get(self.escolhas, "0")
-        if p.startswith("EXE=nao?"):
+        if p.startswith("EXE=usar"):
             self.usou = True
-            return "1"
+            return ""
         if p.endswith("[]? "):
             return "" if self.usou else "2"
         if p.startswith("EXE=outra"):
@@ -93,7 +93,7 @@ def testar_app(base):
                     antes = len(u.linhas)
                     correr(u, c[1])
                     novo = "\n".join(u.linhas[antes:])
-                    if "Dados invalidos" in novo and "1=usar estes dados" in novo:
+                    if "Dados invalidos" in novo and "EXE=usar estes dados" in novo:
                         erros.append("%s / %s: dados do exemplo deram erro" % (nome, c[0]))
                 if hasattr(m, "main") and nome != motor.__name__:
                     u.menus = ["1", "1", "0", "2", "1", "0", "3", "1", "0"]
