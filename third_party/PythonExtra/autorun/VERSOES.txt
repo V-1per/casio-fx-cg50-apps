@@ -1,0 +1,15 @@
+PythonExtra dev fca9b039fc2e791ef87c3dad7a9a4b32f16837b9 Sun Feb 8 22:33:45 2026 +0100
+PythonExtra pe-0.4.0-beta 8f2faccca0ce8a89aa758692c5e6d344b09ed4e8 Fri Apr 18 23:57:14 2025 +0200
+arranque direto a partir de dev
+Lephenixnoir/gint 463f180ffb71ccdcef05c928ad19f2a480b14bc1 Fri Oct 9 20:13:38 2026 +0200
+Lephenixnoir/JustUI 38b686d267e249eeba4f88806c4802090cbf3bb5 Sun May 17 00:26:39 2026 +0200
+Lephenixnoir/fxsdk a6e46eb6df060dc4e6e931521205e516c92b6c7f Tue Aug 25 21:53:34 2026 +0200
+Lephenixnoir/sh-elf-gcc fdbc1be7a84e88f45f9b768b7428ff33b77eb9bb Fri Mar 7 21:08:12 2025 +0100
+Lephenixnoir/sh-elf-binutils a963554d12c0236ee10c7545daa4c422bf107de6 Thu Aug 14 11:53:45 2025 +0200
+Vhex-Kernel-Core/fxlibc b96335c2292268997d127a84111ee7ec1e438476 Fri Oct 30 21:44:03 2026 +0100
+Lephenixnoir/OpenLibm 9828d2e3f265a882af6a5bba8ffe6a00c3eeb8d7 Fri Aug 12 22:04:52 2022 +0200
+1ced75b36cb455dc47a8be947a1f6a5c2b67e7a00fd8c98c1f1f4f12c6a44266  PythonExtra-CE.g3a
+c66452b80cfcde43c348c884488e0da1d953f841ed8e2b6f12236c90906e1ff5  PythonExtra-MA.g3a
+28d0b4a063eb518c1d657e4755c3e5e569f17a8d88db957f9d90126917359987  PythonExtra-MM.g3a
+ec273cb73e36654cde07a54af8af59f9878b2bc7b6a770224fcf873537820ffd  PythonExtra-dev.g3a
+a171fa401867c2810ab2fa9a351b1ee4ca22b724d71d4b129ffbd8913a1aa6b5  PythonExtra-pe-0.4.0-beta.g3a

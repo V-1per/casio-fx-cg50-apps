@@ -8,7 +8,7 @@ Três apps para a calculadora **Casio fx-CG50**, cada uma com ícone próprio no
 | **Mec Aplicada** | Mecânica Aplicada | Cinemática do ponto, rotação e transmissões, movimento plano (velocidades e acelerações), dinâmica do ponto e do sólido, solver de mecanismos planos |
 | **Materiais Met** | Materiais Metálicos | TTT e arrefecimento contínuo, diagrama Fe-C e aços, ferros fundidos, ligas de Cu/Al/Mg/Ti, diagramas isomorfos, tensão-deformação |
 
-Cada app tem **teoria**, **problemas resolvidos** (enunciado, método e resolução) e **calculadoras que mostram os passos**. Na versão Normal navega-se com as setas, EXE e EXIT; há também uma versão LITE (texto) para calculadoras com o OS 3.80 (ver abaixo).
+Cada app tem **teoria**, **problemas resolvidos** (enunciado, método e resolução) e **calculadoras que mostram os passos**. Na versão Normal navega-se com as setas, EXE e EXIT; há também uma versão LITE (só texto, para o Python da própria Casio) caso a Normal não abra (ver abaixo).
 
 ## Primeiro: vê a versão do sistema da tua calculadora
 
@@ -22,7 +22,7 @@ Há duas versões das apps, e a que funciona depende da versão do sistema opera
 | OS da calculadora | Versão a instalar |
 |---|---|
 | 3.60 ou 3.70 (testados) | **Normal**: cada app tem ícone no menu principal, setas e desenhos |
-| 3.80 | **LITE**: o PythonExtra não arranca no OS 3.80 (fica com o ecrã branco e volta ao menu, ou a calculadora reinicia), por isso só funciona a versão LITE |
+| 3.80 / 3.81 | **Normal** (a testar): estas calculadoras têm um ecrã novo; o PythonExtra antigo não arrancava nelas, por isso as apps passaram a usar um PythonExtra compilado com o suporte a esse ecrã. Se a Normal não abrir, instala a LITE |
 | outra / não sei | experimenta a Normal; se não abrir, instala a LITE |
 
 O instalador pergunta qual queres. As duas podem estar instaladas ao mesmo tempo.
@@ -66,10 +66,14 @@ Versão Normal: copia para a raiz da memória da calculadora os ficheiros de `in
 
 ## Como funciona
 
-As apps são programas em MicroPython que correm no [PythonExtra](https://git.planet-casio.com/Lephenixnoir/PythonExtra) (pe-0.4.0-beta). Cada ícone é uma cópia do `PythonExtra.g3a` com:
+As apps são programas em MicroPython que correm no [PythonExtra](https://git.planet-casio.com/Lephenixnoir/PythonExtra) compilado a partir do código oficial mais recente (ramos `dev` do PythonExtra e do gint, que suportam o ecrã das fx-CG50 com o OS 3.80). Cada ícone é um desses `.g3a` (`third_party/PythonExtra/autorun/`, ver o README lá) com:
 
-- outro nome e outro ícone (`apps/*/icon/patch_g3a.py`, só muda o cabeçalho);
-- **arranque direto** do script da app (`apps/*/icon/patch_autorun.py`): uma pequena rotina (~110 bytes) faz o PythonExtra abrir logo o script, como se o tivesses escolhido no explorador de ficheiros, e, quando sais da app (EXIT), volta ao menu da calculadora como a tecla MENU (`gint_osmenu`), sem fechar o add-in; ao abrir o ícone outra vez, a app recomeça. (Fechar o add-in fazia o sistema da Casio falhar a primeira reabertura.)
+- **arranque direto** do script da app, definido ao compilar: o PythonExtra abre logo o script e, quando sais da app (EXIT), volta ao menu da calculadora como a tecla MENU (`gint_osmenu`), sem fechar o add-in; ao abrir o ícone outra vez, a app recomeça;
+- outro nome e outro ícone (`apps/*/icon/patch_g3a.py`, só muda o cabeçalho).
+
+Antes usava-se o `third_party/PythonExtra/PythonExtra.g3a` (pe-0.4.0-beta) com um patch binário de arranque direto (`apps/*/icon/patch_autorun.py`); o `build.py` ainda volta a esse caminho se faltarem os `.g3a` compilados:
+
+- **arranque direto antigo** do script da app (`apps/*/icon/patch_autorun.py`): uma pequena rotina (~110 bytes) faz o PythonExtra abrir logo o script, como se o tivesses escolhido no explorador de ficheiros, e, quando sais da app (EXIT), volta ao menu da calculadora como a tecla MENU (`gint_osmenu`), sem fechar o add-in; ao abrir o ícone outra vez, a app recomeça. (Fechar o add-in fazia o sistema da Casio falhar a primeira reabertura.)
 
 A versão LITE é gerada pelo `installer/build.py` a partir dos mesmos ficheiros: cada app fica numa pasta (`MatMetal/INICIO.py` e `MatMetal/sources/*.py`; o Python da Casio só encontra ficheiros de uma subpasta com `import sources.x`, por isso os imports são reescritos), o módulo `gint` é trocado por `installer/lite/lgint.py` (sem desenhos) e os menus, páginas e formulários passam a ser os de `installer/lite/lite.py` (com `input()` e `print()`).
 

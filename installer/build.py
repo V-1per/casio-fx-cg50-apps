@@ -3,8 +3,11 @@
 #   python installer/build.py          -> installer/payload/ e dist/Instalar-Apps-fxCG50.exe
 #   python installer/build.py --sem-exe -> so installer/payload/ (para testar instalar.py)
 #
-# Para cada app: copia do PythonExtra.g3a com nome e icone proprios (icon/patch_g3a.py) e
-# arranque direto do script (icon/patch_autorun.py), mais os .py de pxdist/ (com fim de linha LF).
+# Para cada app: PythonExtra com arranque direto do script e nome e icone proprios (icon/patch_g3a.py),
+# mais os .py de pxdist/ (com fim de linha LF).
+# O PythonExtra com arranque direto vem de third_party/PythonExtra/autorun/PythonExtra-XX.g3a
+# (compilado do codigo oficial com o gint novo, que suporta o OS 3.80; ver o README dessa pasta).
+# Se nao existir, usa-se o PythonExtra.g3a antigo (pe-0.4.0-beta) com o patch binario icon/patch_autorun.py.
 import ast
 import importlib.util
 import json
@@ -18,6 +21,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AQUI = os.path.join(RAIZ, "installer")
 PAYLOAD = os.path.join(AQUI, "payload")
 PYTHONEXTRA = os.path.join(RAIZ, "third_party", "PythonExtra", "PythonExtra.g3a")
+AUTORUN = os.path.join(RAIZ, "third_party", "PythonExtra", "autorun")
 LITE = os.path.join(AQUI, "lite")
 
 # Versao LITE (texto, no Python da Casio, qualquer OS): modulos que precisam das setas ficam de fora,
@@ -182,12 +186,16 @@ def gerar_payload():
         os.makedirs(dst)
         icon = os.path.join(app, "icon")
         pg = carregar(os.path.join(icon, "patch_g3a.py"), "patch_g3a_" + pasta.replace("-", "_"))
-        pa = carregar(os.path.join(icon, "patch_autorun.py"), "patch_autorun_" + pasta.replace("-", "_"))
-        tmp = os.path.join(dst, "icone.tmp")
-        pg.patch(PYTHONEXTRA, tmp, menu, interno,
-                 os.path.join(icon, "icon-uns.png"), os.path.join(icon, "icon-sel.png"))
-        pa.patch(tmp, os.path.join(dst, g3a), script)
-        os.remove(tmp)
+        icones = (os.path.join(icon, "icon-uns.png"), os.path.join(icon, "icon-sel.png"))
+        novo = os.path.join(AUTORUN, "PythonExtra-%s.g3a" % script[:-3])
+        if os.path.isfile(novo):
+            pg.patch(novo, os.path.join(dst, g3a), menu, interno, *icones)
+        else:
+            pa = carregar(os.path.join(icon, "patch_autorun.py"), "patch_autorun_" + pasta.replace("-", "_"))
+            tmp = os.path.join(dst, "icone.tmp")
+            pg.patch(PYTHONEXTRA, tmp, menu, interno, *icones)
+            pa.patch(tmp, os.path.join(dst, g3a), script)
+            os.remove(tmp)
         ficheiros = [g3a]
         pxd = os.path.join(app, "pxdist")
         for f in sorted(os.listdir(pxd)):
