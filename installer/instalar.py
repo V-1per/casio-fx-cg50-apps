@@ -269,6 +269,9 @@ def instalar(apps, raiz, progresso=None, todas=None):
             b.write(a.read())
             b.flush()
             os.fsync(b.fileno())   # escrever ja na calculadora, nao so na cache
+        # macOS: apagar ja o "._" deste ficheiro. Apaga-los todos no fim estragava nomes longos
+        # no FAT da calculadora (Circuitos.g3a ficava CIRCUI~2.G3A).
+        limpar_appledouble(raiz, [f])
         if progresso:
             progresso(i + 1, len(fs), f)
     nomes = [f for f, src in fs]
