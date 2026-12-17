@@ -264,7 +264,10 @@ E_D2Y = [ex_pr(PR, 1, ["12.5", "5", "10"]),
    "Req vista pela fonte? (= 15 Ohm)", ["5", "10", "10"]),
    ("TP5 Ex3", "Bateria 25 V entre T e Bt. T-L 10, T-R 20, L-R 50, L-Bt 25, R-Bt 30; 15 Ohm T-Bt. IT? "
    "Triangulo T-L-R: a=T, b=L, c=R.", ["10", "50", "20"])]
+AJUDA = {
+ "Transformacao de fontes": ((4,), None),
+}
 def main():
- chapter("Aula 13 Revisoes", TEORIA, PR, CALC)
+ chapter("Aula 13 Revisoes", TEORIA, PR, CALC, AJUDA)
 if __name__ == "__main__":
  main()

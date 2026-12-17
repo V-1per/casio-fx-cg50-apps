@@ -231,5 +231,8 @@ CALC = [
   ("tipo", "", "1 barra 2 cil 3 cone 4 esf 5 placa 6 disco"), ("m", "kg", ""),
   ("dim 1", "m", "L, r ou a"), ("dim 2", "m", "h ou b")], lambda v: tabela(v)[0])),
 ]
+AJUDA = {
+ "Reacoes em eixo fixo (Ex5)": ((7, 6, 0), None),
+}
 def main():
- chapter("MA6 Dinamica do solido", TEORIA, PR, CALC)
+ chapter("MA6 Dinamica do solido", TEORIA, PR, CALC, AJUDA)

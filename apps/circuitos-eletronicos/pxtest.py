@@ -81,6 +81,24 @@ def smoke(name):
             except Exception as e:  # noqa: BLE001
                 errors.append("%s CALC '%s': %s: %s" % (name, t, type(e).__name__, e))
                 break
+    # F6 (ajuda): nomes e indices de AJUDA validos; a ajuda abre e percorre as paginas
+    aj = getattr(mod, "AJUDA", None) or {}
+    nomes = [t for t, fn in calc]
+    for k, (idx, passos) in aj.items():
+        if k not in nomes:
+            errors.append("%s AJUDA '%s': nao ha calculadora com esse nome" % (name, k))
+        for j in idx:
+            if not 0 <= j < len(teo):
+                errors.append("%s AJUDA '%s': teoria %d nao existe" % (name, k, j))
+        if passos:
+            check_text(errors, "%s AJUDA '%s'" % (name, k), passos)
+    for t, fn in calc:
+        cel._CTX[0], cel._CTX[1], cel._CTX[2] = teo, aj, t
+        try:
+            run_keys(fn, ["F6"] + ["RIGHT"] * 5 + ["EXIT", "EXIT"])
+        except Exception as e:  # noqa: BLE001
+            errors.append("%s F6 '%s': %s: %s" % (name, t, type(e).__name__, e))
+        cel._CTX[2] = ""
     return errors, len(teo), len(pr), len(calc)
 
 

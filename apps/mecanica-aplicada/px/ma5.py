@@ -281,5 +281,13 @@ CALC = [
 ]
 
 
+AJUDA = {
+    "Energia: T1 + V1 + U = T2 + V2": ((4, 3, 6), None),
+    "Normal numa curva (Newton)": ((1, 0), None),
+    "Impulso em plano inclinado": ((5, 2), None),
+    "Mola + atrito em rampa": ((4, 3, 2), None),
+}
+
+
 def main():
-    chapter("MA5 Dinamica do ponto", TEORIA, PR, CALC)
+    chapter("MA5 Dinamica do ponto", TEORIA, PR, CALC, AJUDA)

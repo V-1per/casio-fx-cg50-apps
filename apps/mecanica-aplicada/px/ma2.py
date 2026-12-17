@@ -330,5 +330,10 @@ CALC = [
 ]
 
 
+AJUDA = {
+    "Lei x = c2 t^2 + c1 t + c0": ((0, 2), None),
+}
+
+
 def main():
-    chapter("MA2 Rotacao e transmissoes", TEORIA, PR, CALC)
+    chapter("MA2 Rotacao e transmissoes", TEORIA, PR, CALC, AJUDA)

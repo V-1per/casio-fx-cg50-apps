@@ -329,5 +329,10 @@ CALC = [
 ]
 
 
+AJUDA = {
+    "Reacoes em eixo fixo (Ex5)": ((7, 6, 0), None),
+}
+
+
 def main():
-    chapter("MA6 Dinamica do solido", TEORIA, PR, CALC)
+    chapter("MA6 Dinamica do solido", TEORIA, PR, CALC, AJUDA)

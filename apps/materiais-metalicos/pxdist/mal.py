@@ -121,7 +121,8 @@ def problems(tit, PR):
   t, d, e, m, r = PR[j]
   pages(t, [("Enunciado - " + t, d, e), ("Metodo - o que usar e porque", None, m),
      ("Resolucao", None, r)])
-def chapter(tit, TEO, PR, CALC):
+_CTX = [None, None, ""]
+def chapter(tit, TEO, PR, CALC, AJ=None):
  ops, act = [], []
  if TEO:
   ops.append("Teoria (uma ideia por pagina)"); act.append(0)
@@ -145,17 +146,47 @@ def chapter(tit, TEO, PR, CALC):
     j = menu("Calculadoras", [c[0] for c in CALC])
     if j < 0:
      break
-    CALC[j][1]()
+    _CTX[0], _CTX[1], _CTX[2] = TEO, AJ, CALC[j][0]; CALC[j][1](); _CTX[2] = ""
 _FK = (KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_F5, KEY_F6); _PRE = {}; _FL = []; FB = 15
 def teclas(t):
  _PRE.clear(); del _FL[:]
  for i in range(6):
   _PRE[_FK[i]] = t[i][1]; _FL.append(t[i][0])
-teclas((("k", "k"), ("M", "M"), ("m", "m"), ("u", "u"), ("n", "n"), ("p", "p")))
+teclas((("k", "k"), ("M", "M"), ("m", "m"), ("mu", "u"), ("n", "n"), ("Teoria", None))); _SIM = (("sqrt", 10), ("pi", 9), ("^2", 5), ("mu", 8))
+def _sim(n, x, y, c):
+ if n == "pi":
+  dline(x, y + 3, x + 7, y + 3, c); dline(x + 2, y + 3, x + 1, y + 9, c); dline(x + 5, y + 3, x + 5, y + 8, c); dpixel(x + 6, y + 9, c)
+ elif n == "sqrt":
+  dline(x, y + 6, x + 1, y + 6, c); dline(x + 1, y + 6, x + 3, y + 10, c); dline(x + 3, y + 10, x + 6, y, c); dline(x + 6, y, x + 9, y, c)
+ elif n == "^2":
+  dline(x, y, x + 3, y, c); dline(x + 3, y, x + 3, y + 2, c); dline(x + 3, y + 2, x, y + 4, c); dline(x, y + 4, x + 3, y + 4, c)
+ else:
+  dline(x + 1, y + 3, x + 1, y + 11, c); dline(x + 5, y + 3, x + 5, y + 9, c); dline(x + 2, y + 9, x + 4, y + 9, c); dpixel(x + 6, y + 9, c)
+def _partes(s):
+ out, t, i = [], "", 0
+ while i < len(s):
+  for n, w in _SIM:
+   if s.startswith(n, i):
+    if t:
+     out.append((t, None)); t = ""
+    out.append((n, w)); i = i + len(n); break
+  else:
+   t = t + s[i]; i = i + 1
+ if t:
+  out.append((t, None))
+ return out
+def tws(s):
+ return sum((tw(t) if w is None else w) for t, w in _partes(s))
+def dtexts(x, y, c, s):
+ for t, w in _partes(s):
+  if w is None:
+   dtext(x, y, c, t); x = x + tw(t)
+  else:
+   _sim(t, x, y, c); x = x + w
 def fbar(y):
  w = DWIDTH // 6
  for i in range(6):
-  x = i * w; drect(x + 1, y, x + w - 2, y + FB - 2, AZUL); dtext(x + (w - tw(_FL[i])) // 2, y + 1, C_WHITE, _FL[i])
+  x = i * w; drect(x + 1, y, x + w - 2, y + FB - 2, AZUL); dtexts(x + (w - tws(_FL[i])) // 2, y + 1, C_WHITE, _FL[i])
 def junta(s, t):
  if t[0] == "*" and not s:
   return s
@@ -236,7 +267,10 @@ def form(tit, campos, fn, draw=None, ex=None, txt=(), ini=None):
    nome, un, aj = campos[i]; yy = y + (i - top) * 18 + 2
    if i == sel:
     drect(2, yy - 2, DWIDTH - 3, yy + 14, AZULC)
-   dtext(8, yy + 1, C_BLACK, fit(nome, 110)); drect_border(120, yy - 1, 300, yy + 13, C_WHITE, 1, AZUL if i == sel else CINZA); dtext(124, yy + 1, C_BLACK, (v[i] + ("_" if i == sel else ""))[-22:]); dtext(306, yy + 1, CINZAE, un)
+   dtext(8, yy + 1, C_BLACK, fit(nome, 110)); drect_border(120, yy - 1, 300, yy + 13, C_WHITE, 1, AZUL if i == sel else CINZA); t = v[i] + ("_" if i == sel else "")
+   while tws(t) > 172:
+    t = t[1:]
+   dtexts(124, yy + 1, C_BLACK, t); dtext(306, yy + 1, CINZAE, un)
   if top > 0:
    dtext(DWIDTH - 10, y, CINZAE, "^")
   if top + rows < len(campos):
@@ -248,7 +282,7 @@ def form(tit, campos, fn, draw=None, ex=None, txt=(), ini=None):
   if ex:
    foot("^v campo  <-> exerc.  OPTN dados  EXE calc")
   else:
-   foot("^v campo   F1-F6 atalhos   EXE calcular")
+   foot("^v campo  F1-F5 atalhos  F6 teoria  EXE calc")
   dupdate(); k, sh = key(); d = keycode_digit(k)
   if k == KEY_EXIT:
    return
@@ -272,6 +306,8 @@ def form(tit, campos, fn, draw=None, ex=None, txt=(), ini=None):
    v[sel] = ""
   elif d >= 0:
    v[sel] = (v[sel] if v[sel] != "0" else "") + str(d)
+  elif k in _PRE and _PRE[k] is None:
+   ajuda(tit, campos, ex)
   elif k in _PRE:
    v[sel] = junta(v[sel], _PRE[k])
   elif k in _CH:
@@ -287,3 +323,45 @@ def form(tit, campos, fn, draw=None, ex=None, txt=(), ini=None):
    except Exception as e:
     L = ["!Dados invalidos ou em falta.", str(e)]
    pages(tit, [("Resultado com passos", None, "\n".join(L))])
+_NAO = ("com", "para", "dos", "das", "pelo", "pela", "uma", "vazio", "por", "entre", "num", "numa")
+def _palavras(t):
+ o, w = [], ""
+ for ch in (t + " ").lower():
+  if ch.isalpha():
+   w = w + ch
+  else:
+   if len(w) >= 3 and w not in _NAO:
+    o.append(w[:6])
+   w = ""
+ return o
+def _teoria_de(TEO, nome, tit):
+ q = _palavras(nome + " " + tit); best = []
+ for i in range(len(TEO)):
+  n = 0
+  for w in _palavras(TEO[i][0]):
+   if w in q:
+    n = n + 1
+  if n:
+   best.append((-n, i))
+ best.sort(); return [i for n, i in best[:2]]
+def como_usar(campos, ex):
+ L = ["1. Preenche os dados (^v muda de campo):" if campos else
+   "1. Preenche a grelha (setas para mudar de casa)."]
+ for nome, un, aj in campos:
+  L.append("- " + nome + (" [" + un + "]" if un else "") + (": " + aj if aj else ""))
+ n = 2
+ if ex:
+  L.append("%d. Ou escolhe um exercicio no topo (<- ->) e OPTN poe os dados." % n); n = n + 1
+ L.append("%d. EXE calcula e mostra o resultado com os passos." % n); L.append("Pode escrever-se contas: 2pi, sqrt(9), 1/(1/2+1/3), 4.7k = 4700, 3e-3."); return "\n".join(L)
+def ajuda(tit, campos, ex):
+ TEO, AJ, nome = _CTX; idx, passos = None, None
+ if AJ and nome in AJ:
+  idx, passos = AJ[nome]
+ if idx is None and TEO:
+  idx = _teoria_de(TEO, nome, tit)
+ P = []
+ if passos:
+  P.append(("Passos - " + (nome or tit), None, passos))
+ for i in (idx or ()):
+  P.append(TEO[i])
+ P.append(("Como usar esta calculadora", None, como_usar(campos, ex))); pages(tit, P)

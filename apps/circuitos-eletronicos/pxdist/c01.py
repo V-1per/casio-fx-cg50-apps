@@ -212,7 +212,12 @@ CALC = [
  ("U = E / q", lambda: form("U = E / q (vazio = ?)",
   [("U", "V", "deixa 1 campo vazio"), ("E", "J", ""), ("q", "C", "")], c_energy, d_tensao)),
 ]
+AJUDA = {
+ "q = I x t": ((1, 4), None),
+ "Sinusoide AC": ((6, 7), None),
+ "U = E / q": ((2,), None),
+}
 def main():
- chapter("TP1 Carga, U, I, AC", TEORIA, PR, CALC)
+ chapter("TP1 Carga, U, I, AC", TEORIA, PR, CALC, AJUDA)
 if __name__ == "__main__":
  main()

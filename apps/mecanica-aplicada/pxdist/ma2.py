@@ -225,5 +225,8 @@ CALC = [
   ("w", "rad/s", "ou vazio e da n"), ("n", "rpm", ""), ("alfa", "rad/s^2", "vazio = 0"),
   ("r", "", "distancia ao eixo")], c_rot, d_rot)),
 ]
+AJUDA = {
+ "Lei x = c2 t^2 + c1 t + c0": ((0, 2), None),
+}
 def main():
- chapter("MA2 Rotacao e transmissoes", TEORIA, PR, CALC)
+ chapter("MA2 Rotacao e transmissoes", TEORIA, PR, CALC, AJUDA)

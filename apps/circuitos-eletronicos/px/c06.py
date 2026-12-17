@@ -433,8 +433,13 @@ CALC = [
 ]
 
 
+AJUDA = {
+    "Divisor de tensao": ((9,), None),
+}
+
+
 def main():
-    chapter("TP6 KVL", TEORIA, PR, CALC)
+    chapter("TP6 KVL", TEORIA, PR, CALC, AJUDA)
 
 
 if __name__ == "__main__":

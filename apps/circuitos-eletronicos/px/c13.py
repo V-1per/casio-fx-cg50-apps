@@ -450,8 +450,13 @@ E_D2Y = [ex_pr(PR, 1, ["12.5", "5", "10"]),
           "Triangulo T-L-R: a=T, b=L, c=R.", ["10", "50", "20"])]
 
 
+AJUDA = {
+    "Transformacao de fontes": ((4,), None),
+}
+
+
 def main():
-    chapter("Aula 13 Revisoes", TEORIA, PR, CALC)
+    chapter("Aula 13 Revisoes", TEORIA, PR, CALC, AJUDA)
 
 
 if __name__ == "__main__":

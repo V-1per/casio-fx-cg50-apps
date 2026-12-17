@@ -180,5 +180,33 @@ CALC = [
 ]
 
 
+AJUDA = {
+    "Conversor Pa / MPa / kgf/cm2": ((0,),
+        "1. Escreve o valor num so campo (Pa, MPa ou kgf/cm2).\n"
+        "2. EXE: aparecem os outros dois.\n"
+        "=1 MPa = 10^6 Pa = 10 kgf/cm2"),
+    "Regra da alavanca": ((2, 3, 4),
+        "1. No diagrama marca o ponto da liga: C0 (eixo de baixo) e a temperatura T.\n"
+        "2. Ve a regiao onde cai. Se so tem 1 fase, nao ha alavanca: essa fase tem C0 e 100%.\n"
+        "3. Se tem 2 fases, traca uma linha horizontal em T ate as duas fronteiras da regiao (linha de ligacao).\n"
+        "4. Le no eixo de baixo a composicao de cada ponta: C1 (esquerda) e C2 (direita).\n"
+        "5. Escreve C0, C1 e C2 e carrega em EXE.\n"
+        "=W2 = (C0 - C1) / (C2 - C1)\n"
+        "=W1 = 1 - W2\n"
+        "6. Cada fase usa o braco do lado OPOSTO: a fase 2 (direita) usa C0 - C1.\n"
+        "Exemplo: C0 = 40, C1 = 20, C2 = 70: W2 = 20/50 = 40 % e W1 = 60 %.\n"
+        "!A composicao de cada fase e C1 ou C2, nao C0."),
+    "%peso -> %atomica": ((8,),
+        "1. Escreve a %peso do elemento A (o B e o resto ate 100).\n"
+        "2. Escreve as massas atomicas de A e de B (g/mol, tabela periodica).\n"
+        "3. EXE: nA = %pA / MA, nB = %pB / MB e %at A = nA / (nA + nB)."),
+    "Posicao na escala log": ((7,),
+        "Serve para marcar um tempo no eixo logaritmico das curvas TTT e TAC.\n"
+        "1. Escreve o tempo t em segundos.\n"
+        "2. EXE: da log10(t). Ex.: 1200 s da 3.08: fica entre 10^3 e 10^4, a 8 % do caminho.\n"
+        "3. No grafico mede a distancia entre as linhas 10^3 e 10^4 e anda essa percentagem a partir de 10^3."),
+}
+
+
 def main():
-    chapter("MM0 Bases", TEORIA, PR, CALC)
+    chapter("MM0 Bases", TEORIA, PR, CALC, AJUDA)

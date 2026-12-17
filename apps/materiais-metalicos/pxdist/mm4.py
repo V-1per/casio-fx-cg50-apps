@@ -196,5 +196,16 @@ CALC = [
   ("diagrama", "", "1 Al-Si, 2 Mg-Al, 3 Al-Cu"), ("C0", "%", "%Si / %Al / %Cu")], c_inv, None, [
   ex_pr(PR, 1, ["2", "20"])])),
 ]
+AJUDA = {
+ "Diagrama Al-Cu (ponto)": ((12, 11),
+  "1. Escreve C0 (%Cu, ate 33) e T (300 a 700 C).\n"
+  "2. EXE: fases nesse ponto, composicoes (pontas da linha de ligacao) e quantidades (alavanca)."),
+ "Abaixo do eutetico (Al-Si, Mg-Al...)": ((12,),
+  "Para uma liga logo abaixo da temperatura eutetica.\n"
+  "1. Escolhe o diagrama: 1 Al-Si, 2 Mg-Al, 3 Al-Cu.\n"
+  "2. Escreve C0 (%Si, %Al ou %Cu).\n"
+  "3. EXE: alavanca entre as duas fases solidas, nas pontas da linha eutetica.\n"
+  "!C0 tem de estar entre essas duas pontas."),
+}
 def main():
- chapter("MM4 Ligas de Cu e Al", TEORIA, PR, CALC)
+ chapter("MM4 Ligas de Cu e Al", TEORIA, PR, CALC, AJUDA)

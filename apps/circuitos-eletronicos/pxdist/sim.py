@@ -102,7 +102,7 @@ def ask(tit, un, ini=""):
    s = ""
   elif d >= 0:
    s = s + str(d)
-  elif k in _PRE:
+  elif k in _PRE and _PRE[k] is not None:
    s = s + _PRE[k]
   elif k in _CH:
    s = s + _CH[k]

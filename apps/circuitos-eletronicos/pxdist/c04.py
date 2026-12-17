@@ -331,7 +331,11 @@ CALC = [
  ("Estrela -> triangulo", lambda: form("Estrela -> triangulo", [("Ra", "Ohm", ""), ("Rb", "Ohm", ""), ("Rc", "Ohm", "")], c_y2d, d_star, [
   ("TP5 Ex2", "Estrela (centro no b): Ra = 5 ate a, Rb = 4 ate baixo, Rc = 10 ate c. Triangulo?", ["5", "4", "10"])])),
 ]
+AJUDA = {
+ "Serie": ((1,), None),
+ "Paralelo": ((2, 3, 4), None),
+}
 def main():
- chapter("TP4 Resistencias", TEORIA, PR, CALC)
+ chapter("TP4 Resistencias", TEORIA, PR, CALC, AJUDA)
 if __name__ == "__main__":
  main()

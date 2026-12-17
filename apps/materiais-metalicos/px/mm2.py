@@ -250,5 +250,25 @@ CALC = [
 ]
 
 
+AJUDA = {
+    "Ponto no diagrama Fe-C": ((0, 1, 2),
+        "1. Escreve a composicao C0 (%C) e a temperatura T (C).\n"
+        "2. EXE: diz que fases ha nesse ponto, a composicao de cada uma e a quantidade (regra da alavanca).\n"
+        "3. Para o que se ve logo abaixo de 727 C usa T = 726.\n"
+        "E o mesmo que a mao: ponto, linha de ligacao, alavanca."),
+    "Microconstituintes de um aco": ((6, 4, 5),
+        "1. Escreve o %C do aco (0.022 a 2.14).\n"
+        "2. EXE: da as fases (alfa + Fe3C) e os microconstituintes (proeutetoide + perlite).\n"
+        "=Microconstituintes: alavanca logo acima de 727 C, com 0.76 numa ponta\n"
+        "=Fases: alavanca alfa-Fe3C entre 0.022 e 6.70\n"
+        "!Menos de 0.76 %C: ferrite proeutetoide. Mais de 0.76: cementite proeutetoide."),
+    "Forca maxima (sigma_e, d)": ((),
+        "1. Escreve a tensao de cedencia sigma_e (MPa) e o diametro d do cilindro (mm).\n"
+        "2. EXE: area A = pi d^2 / 4 e F = sigma_e x A.\n"
+        "3. F e a maior forca sem deformacao plastica.\n"
+        "=1 MPa = 1 N/mm2 ; 1 kgf = 10 N"),
+}
+
+
 def main():
-    chapter("MM2 Diagrama Fe-C e acos", TEORIA, PR, CALC)
+    chapter("MM2 Diagrama Fe-C e acos", TEORIA, PR, CALC, AJUDA)

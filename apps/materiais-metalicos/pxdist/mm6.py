@@ -99,5 +99,11 @@ CALC = [
   c_bisb, d_bisb, [ex_pr(PR, 0, ["40", "", "600"]), ex_pr(PR, 1, ["40", "", "400"]),
        ex_pr(PR, 2, ["", "30", "500"]), ex_pr(PR, 3, ["", "20", "300"])])),
 ]
+AJUDA = {
+ "Bi-Sb: ponto qualquer": ((3, 0),
+  "1. Escreve %Sb. Se o enunciado da %Bi, deixa %Sb vazio e escreve %Bi.\n"
+  "2. Escreve T (C).\n"
+  "3. EXE: fases (L, alfa ou L + alfa), composicao de cada uma e quantidades pela alavanca."),
+}
 def main():
- chapter("MM6 Diagramas isomorfos", TEORIA, PR, CALC)
+ chapter("MM6 Diagramas isomorfos", TEORIA, PR, CALC, AJUDA)

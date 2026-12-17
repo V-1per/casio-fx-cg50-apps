@@ -86,5 +86,12 @@ CALC = [
   ("sigma 1", "MPa", ""), ("rho 1", "g/cm3", ""), ("sigma 2", "MPa", "opcional"),
   ("rho 2", "g/cm3", "")], c_esp, None, [ex_pr(PR, 1, ["900", "4.43", "1200", "7.85"])])),
 ]
+AJUDA = {
+ "Resistencia especifica": ((8,),
+  "Compara materiais pela resistencia por unidade de massa.\n"
+  "1. Escreve a resistencia sigma (MPa) e a densidade rho (g/cm3) do material 1.\n"
+  "2. Opcional: o material 2, para comparar.\n"
+  "3. EXE: sigma / rho de cada um e a razao. Maior = mais resistente para o mesmo peso."),
+}
 def main():
- chapter("MM5 Ligas de Mg e Ti", TEORIA, PR, CALC)
+ chapter("MM5 Ligas de Mg e Ti", TEORIA, PR, CALC, AJUDA)

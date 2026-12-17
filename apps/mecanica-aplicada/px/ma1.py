@@ -316,5 +316,11 @@ CALC = [
 ]
 
 
+AJUDA = {
+    "Ponto: x(t), y(t), z(t)": ((7, 1, 2, 4), None),
+    "an = v^2/rho (1 incognita)": ((5, 4), None),
+}
+
+
 def main():
-    chapter("MA1 Cinematica do ponto", TEORIA, PR, CALC)
+    chapter("MA1 Cinematica do ponto", TEORIA, PR, CALC, AJUDA)

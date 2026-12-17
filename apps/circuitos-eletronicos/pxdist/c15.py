@@ -394,7 +394,10 @@ E_D2Y = [ex_pr(PR, 1, ["12.5", "5", "10"]),
    "Triangulo T-L-R: a=T, b=L, c=R.", ["10", "50", "20"])]
 E_Y2D = [("TP5 Ex2", "9 Ohm em serie ate a; a-c 10, a-b 5, c-b 10, c-baixo 8, b-baixo 4 (Ohm). Estrela com "
    "centro em b: 5 ate a, 4 ate baixo, 10 ate c. Req? (a=a, b=baixo, c=c)", ["5", "4", "10"])]
+AJUDA = {
+ "R = rho x L / A": ((0,), None),
+}
 def main():
- chapter("TP15 Revisoes", TEORIA, PR, CALC)
+ chapter("TP15 Revisoes", TEORIA, PR, CALC, AJUDA)
 if __name__ == "__main__":
  main()

@@ -344,5 +344,38 @@ CALC = [
 ]
 
 
+AJUDA = {
+    "Ler curva TTT eutetoide": ((0, 2),
+        "1. Escreve a temperatura T do patamar (C).\n"
+        "2. Opcional: o tempo t que o aco fica nesse patamar.\n"
+        "3. EXE: da o produto (perlite, bainite...) e quando a transformacao comeca, chega a 50 % e acaba.\n"
+        "4. Com t, diz quanto ja se transformou.\n"
+        "!Abaixo de Ms (220 C) a transformacao e instantanea: martensite.\n"
+        "Leitura aproximada da figura TTT do aco eutetoide."),
+    "Tratamento isotermico + tempera": ((1, 0, 2),
+        "1. Para cada patamar do enunciado escreve T e t (ate 3). Patamar que nao ha: T vazio.\n"
+        "2. EXE: em cada patamar so a austenite que ainda resta se pode transformar.\n"
+        "3. No fim, a tempera passa a austenite que sobra a martensite.\n"
+        "4. Resultado: percentagem de cada produto.\n"
+        "!Um produto ja formado (perlite, bainite) nao muda nos patamares seguintes."),
+    "Arrefecimento continuo (TAC)": ((7, 8),
+        "1. Escreve o tempo total do arrefecimento OU a taxa (C/s), conforme o enunciado.\n"
+        "2. EXE: compara com as curvas TAC do aco eutetoide.\n"
+        "=taxa >= 140 C/s: martensite\n"
+        "=35 a 140 C/s: martensite + perlite\n"
+        "=taxa <= 35 C/s: perlite\n"
+        "!Aco carbono eutetoide: em arrefecimento continuo nao ha bainite."),
+    "Trajetoria a taxa constante": ((7, 1),
+        "Serve para desenhar no diagrama a curva de um arrefecimento a taxa constante.\n"
+        "1. Escreve T inicial, a taxa (C/s) e, se quiseres, T final.\n"
+        "2. EXE: da o tempo t em que passa por cada temperatura (de 50 em 50 C) e log t.\n"
+        "3. Marca esses pontos no diagrama (o eixo do tempo e logaritmico) e ve as regioes que a curva atravessa."),
+    "Propriedades vs T (eutetoide)": ((12, 11),
+        "1. T1: temperatura a que o aco se transformou. % em T1: quanto se transformou la (vazio = 100 %).\n"
+        "2. Se o resto se transformou a outra temperatura, escreve-a em T2.\n"
+        "3. EXE: le no grafico a dureza (HB), a resistencia a tracao e a ductilidade (%RA) e faz a media pesada."),
+}
+
+
 def main():
-    chapter("MM1 TTT e arref. continuo", TEORIA, PR, CALC)
+    chapter("MM1 TTT e arref. continuo", TEORIA, PR, CALC, AJUDA)

@@ -369,8 +369,15 @@ CALC = [
 ]
 
 
+AJUDA = {
+    "q = I x t": ((1, 4), None),
+    "Sinusoide AC": ((6, 7), None),
+    "U = E / q": ((2,), None),
+}
+
+
 def main():
-    chapter("TP1 Carga, U, I, AC", TEORIA, PR, CALC)
+    chapter("TP1 Carga, U, I, AC", TEORIA, PR, CALC, AJUDA)
 
 
 if __name__ == "__main__":

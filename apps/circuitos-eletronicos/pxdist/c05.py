@@ -332,7 +332,11 @@ CALC = [
   ("expressao", "", "+ serie, // paralelo (DIV 2x), ( )"),
   ("U fonte", "V", "vazio = sem fonte (so Req)")], c_reqx, d_ex1, EX_RQ)),
 ]
+AJUDA = {
+ "KCL num no": ((3, 4, 7), None),
+ "Req por expressao (+ //)": ((), None),
+}
 def main():
- chapter("TP5 Ponte e KCL", TEORIA, PR, CALC)
+ chapter("TP5 Ponte e KCL", TEORIA, PR, CALC, AJUDA)
 if __name__ == "__main__":
  main()

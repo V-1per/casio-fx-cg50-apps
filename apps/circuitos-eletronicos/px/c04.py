@@ -528,8 +528,14 @@ CALC = [
 ]
 
 
+AJUDA = {
+    "Serie": ((1,), None),
+    "Paralelo": ((2, 3, 4), None),
+}
+
+
 def main():
-    chapter("TP4 Resistencias", TEORIA, PR, CALC)
+    chapter("TP4 Resistencias", TEORIA, PR, CALC, AJUDA)
 
 
 if __name__ == "__main__":

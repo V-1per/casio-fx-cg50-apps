@@ -197,5 +197,11 @@ CALC = [
   ("sentido", "", "1 = a subir, -1 = a descer")], lambda v: mola(v)[0], d_plano, [
   (PR[3][0], PR[3][2], ["0.5", "4.01", "1000", "30", "0.1", "1"])])),
 ]
+AJUDA = {
+ "Energia: T1 + V1 + U = T2 + V2": ((4, 3, 6), None),
+ "Normal numa curva (Newton)": ((1, 0), None),
+ "Impulso em plano inclinado": ((5, 2), None),
+ "Mola + atrito em rampa": ((4, 3, 2), None),
+}
 def main():
- chapter("MA5 Dinamica do ponto", TEORIA, PR, CALC)
+ chapter("MA5 Dinamica do ponto", TEORIA, PR, CALC, AJUDA)

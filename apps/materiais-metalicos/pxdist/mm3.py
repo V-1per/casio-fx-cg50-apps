@@ -109,5 +109,12 @@ CALC = [
  ("Fe-grafite: fases (abaixo 1153)", lambda: form("Fe-grafite", [
   ("C0", "%C", ""), ("T", "C", "abaixo de 1153")], c_fegr, d_fegr)),
 ]
+AJUDA = {
+ "Fe-grafite: fases (abaixo 1153)": ((2, 3),
+  "1. Escreve C0 (%C) e T (abaixo de 1153 C).\n"
+  "2. EXE: diz se ha 1 fase ou fase + grafite.\n"
+  "3. Com 2 fases: alavanca entre a fronteira (gama ou alfa) e a grafite (100 %C).\n"
+  "=W(grafite) = (C0 - C) / (100 - C)"),
+}
 def main():
- chapter("MM3 Ferros fundidos", TEORIA, PR, CALC)
+ chapter("MM3 Ferros fundidos", TEORIA, PR, CALC, AJUDA)

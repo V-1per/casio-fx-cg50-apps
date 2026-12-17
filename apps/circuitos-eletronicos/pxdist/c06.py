@@ -302,7 +302,10 @@ CALC = [
   ("q1", "V", "+U se entras pelo + (vazio=nao)"), ("q2", "V", ""), ("q3", "V", ""), ("q4", "V", ""),
   ("q5", "V", ""), ("q6", "V", "")], c_path, None, EX_PATH)),
 ]
+AJUDA = {
+ "Divisor de tensao": ((9,), None),
+}
 def main():
- chapter("TP6 KVL", TEORIA, PR, CALC)
+ chapter("TP6 KVL", TEORIA, PR, CALC, AJUDA)
 if __name__ == "__main__":
  main()

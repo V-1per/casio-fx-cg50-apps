@@ -537,8 +537,14 @@ CALC = [
 ]
 
 
+AJUDA = {
+    "KCL num no": ((3, 4, 7), None),
+    "Req por expressao (+ //)": ((), None),
+}
+
+
 def main():
-    chapter("TP5 Ponte e KCL", TEORIA, PR, CALC)
+    chapter("TP5 Ponte e KCL", TEORIA, PR, CALC, AJUDA)
 
 
 if __name__ == "__main__":

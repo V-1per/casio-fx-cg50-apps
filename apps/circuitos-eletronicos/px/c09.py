@@ -497,7 +497,7 @@ def matform(tit, n, xs="I", un="A", bn="V", ex=None):
         eq = " + ".join(["a%d%d %s%d" % (r + 1, j + 1, xs, j + 1) for j in range(n)]) + " = b%d" % (r + 1)
         dtext(8, yy, AZUL, "Eq.%d: %s" % (r + 1, eq))
         dtext(8, yy + 14, CINZAE, "Vazio = 0. SHIFT+^v le o enunciado." if ex else "Campo vazio = 0. Linha i = equacao i.")
-        foot("<>^v mover SHIFT+<> exerc. OPTN dados EXE" if ex else "<>^v mover F1k..F6p EXE resolver")
+        foot("<>^v mover SHIFT+<> exerc. OPTN dados EXE" if ex else "<>^v mover  F1-F5 atalhos  F6 teoria  EXE")
         dupdate()
         k, sh = key()
         d = keycode_digit(k)
@@ -526,6 +526,8 @@ def matform(tit, n, xs="I", un="A", bn="V", ex=None):
             v[r][c] = ""
         elif d >= 0:
             v[r][c] += str(d)
+        elif k in _PRE and _PRE[k] is None:
+            cel.ajuda(tit, [], ex)
         elif k in _PRE:
             v[r][c] += _PRE[k]
         elif k in _CH:

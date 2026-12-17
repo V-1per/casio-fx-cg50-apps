@@ -387,7 +387,13 @@ CALC = [
    ("TP6 E8", "Malha unica com fontes 30 V e 20 V a favor e 10 V contra I. Fonte equivalente?",
    ["30", "20", "-10"])])),
 ]
+AJUDA = {
+ "P conv. passiva": ((1, 2, 3), None),
+ "P = UI = RI^2 = U^2/R": ((2, 11), None),
+ "Fio R = rho l / A": ((12, 13), None),
+ "Associacao de fontes": ((8, 9, 10), None),
+}
 def main():
- chapter("TP2 Potencia, fontes, R, C", TEORIA, PR, CALC)
+ chapter("TP2 Potencia, fontes, R, C", TEORIA, PR, CALC, AJUDA)
 if __name__ == "__main__":
  main()

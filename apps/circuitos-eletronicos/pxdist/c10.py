@@ -317,7 +317,11 @@ CALC = [
              ("Vtotal", "V", "serie (vazio = nao)"),
              ("Itotal", "A", "paralelo (vazio = nao)")], c_div, None, EXD)),
 ]
+AJUDA = {
+ "Transformacao de fontes": ((4,), None),
+ "Divisor / serie / paralelo": ((), None),
+}
 def main():
- chapter("TP10 Sobreposicao, Thevenin", TEORIA, PR, CALC)
+ chapter("TP10 Sobreposicao, Thevenin", TEORIA, PR, CALC, AJUDA)
 if __name__ == "__main__":
  main()

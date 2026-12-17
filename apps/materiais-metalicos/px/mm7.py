@@ -189,5 +189,18 @@ CALC = [
 ]
 
 
+AJUDA = {
+    "Tensao, deformacao, E": ((0, 1, 4),
+        "1. Escolhe a seccao: 1 macica (d), 2 tubo (D e espessura e), 3 retangulo (a e b).\n"
+        "2. Escreve as medidas em mm e a forca F em N.\n"
+        "3. Opcional: L0 e o alongamento dL (mm), para obter epsilon e E.\n"
+        "4. EXE: A, sigma = F / A (MPa), epsilon = dL / L0 e E = sigma / epsilon."),
+    "Curva: E e tenacidade": ((3, 1),
+        "1. No grafico sigma-epsilon le o fim da parte reta: sigma_e (MPa) e eps_e (%).\n"
+        "2. Opcional: o ponto de rutura (sigma e eps).\n"
+        "3. EXE: E = sigma_e / eps_e, resiliencia (area do triangulo) e tenacidade (area ate a rutura)."),
+}
+
+
 def main():
-    chapter("MM7 Tensao-deformacao", TEORIA, PR, CALC)
+    chapter("MM7 Tensao-deformacao", TEORIA, PR, CALC, AJUDA)

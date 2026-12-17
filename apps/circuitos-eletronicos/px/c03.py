@@ -645,8 +645,17 @@ CALC = [
 ]
 
 
+AJUDA = {
+    "EB = 0.5 L I^2": ((1,), None),
+    "Roda V, I, R, P": ((6, 15), None),
+    "Fio R = rho l / A": ((7, 8), None),
+    "R vs temperatura": ((13, 14), None),
+    "Topologia (malhas)": ((3, 4), None),
+}
+
+
 def main():
-    chapter("TP3 L, Ohm, cores, T, P", TEORIA, PR, CALC)
+    chapter("TP3 L, Ohm, cores, T, P", TEORIA, PR, CALC, AJUDA)
 
 
 if __name__ == "__main__":

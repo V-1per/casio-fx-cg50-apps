@@ -281,7 +281,7 @@ def matform(tit, n, xs="I", un="A", bn="V", ex=None):
    for j in range(n + 1):
     xx = 8 + j * cw; s = i == r and j == c; drect_border(xx, yy, xx + cw - 8, yy + 16, AZULC if s else C_WHITE, 1, AZUL if s else CINZA); t = v[i][j] + ("_" if s else ""); dtext(xx + 3, yy + 3, C_BLACK, t[-((cw - 14) // CW):])
   xb = 8 + n * cw - 4; dline(xb, y0 + 12, xb, y0 + 16 + n * 20, VERM); yy = y0 + 20 + n * 20; eq = " + ".join(["a%d%d %s%d" % (r + 1, j + 1, xs, j + 1) for j in range(n)]) + " = b%d" % (r + 1); dtext(8, yy, AZUL, "Eq.%d: %s" % (r + 1, eq))
-  dtext(8, yy + 14, CINZAE, "Vazio = 0. SHIFT+^v le o enunciado." if ex else "Campo vazio = 0. Linha i = equacao i."); foot("<>^v mover SHIFT+<> exerc. OPTN dados EXE" if ex else "<>^v mover F1k..F6p EXE resolver"); dupdate(); k, sh = key()
+  dtext(8, yy + 14, CINZAE, "Vazio = 0. SHIFT+^v le o enunciado." if ex else "Campo vazio = 0. Linha i = equacao i."); foot("<>^v mover SHIFT+<> exerc. OPTN dados EXE" if ex else "<>^v mover  F1-F5 atalhos  F6 teoria  EXE"); dupdate(); k, sh = key()
   d = keycode_digit(k)
   if k == KEY_EXIT:
    return
@@ -307,6 +307,8 @@ def matform(tit, n, xs="I", un="A", bn="V", ex=None):
    v[r][c] = ""
   elif d >= 0:
    v[r][c] += str(d)
+  elif k in _PRE and _PRE[k] is None:
+   cel.ajuda(tit, [], ex)
   elif k in _PRE:
    v[r][c] += _PRE[k]
   elif k in _CH:
