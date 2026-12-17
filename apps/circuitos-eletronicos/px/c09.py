@@ -595,8 +595,32 @@ CALC = [
 ]
 
 
+AJUDA = {
+    "Sistema 2x2 [G][V]=[I]": ((5, 0),
+        "1. Escreve as equacoes dos nos na forma [G][V] = [I], uma linha por no (sem o de referencia).\n"
+        "2. Na grelha: colunas a = coeficientes de V1, V2...; coluna b = correntes de fontes que ENTRAM no no.\n"
+        "3. Diagonal: soma das condutancias (1/R) ligadas ao no. Fora: menos 1/R entre os dois nos.\n"
+        "4. Setas para mudar de casa; EXE resolve pela regra de Cramer."),
+    "Sistema 3x3 [G][V]=[I]": ((5, 0),
+        "1. Escreve as equacoes dos nos na forma [G][V] = [I], uma linha por no (sem o de referencia).\n"
+        "2. Na grelha: colunas a = coeficientes de V1, V2...; coluna b = correntes de fontes que ENTRAM no no.\n"
+        "3. Diagonal: soma das condutancias (1/R) ligadas ao no. Fora: menos 1/R entre os dois nos.\n"
+        "4. Setas para mudar de casa; EXE resolve pela regra de Cramer."),
+    "2 nos (R e fontes I)": ((0, 2, 5),
+        "Dois nos alem da massa, com resistencias e fontes de corrente.\n"
+        "1. Ra: do no 1 a massa; Rb: entre os nos 1 e 2; Rc: do no 2 a massa (vazio = nao ha).\n"
+        "2. I1 e I2: fontes que ENTRAM em cada no (se saem, com -).\n"
+        "3. EXE: monta [G][V] = [I] e da V1 e V2."),
+    "3 nos em escada (TP9-A)": ((0, 5),
+        "Tres nos em escada: R1, R3, R5 de cada no a massa; R2 entre 1 e 2; R4 entre 2 e 3.\n"
+        "1. Escreve R1 a R5.\n"
+        "2. Escreve as fontes que entram no no 1 (I1) e no no 3 (I2).\n"
+        "3. EXE: monta [G][V] = [I] 3x3 e da V1, V2 e V3."),
+}
+
+
 def main():
-    chapter("TP9 Metodo dos nos", TEORIA, PR, CALC)
+    chapter("TP9 Metodo dos nos", TEORIA, PR, CALC, AJUDA)
 
 
 if __name__ == "__main__":

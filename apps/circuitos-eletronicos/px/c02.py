@@ -665,10 +665,39 @@ CALC = [
 
 
 AJUDA = {
-    "P conv. passiva": ((1, 2, 3), None),
-    "P = UI = RI^2 = U^2/R": ((2, 11), None),
-    "Fio R = rho l / A": ((12, 13), None),
-    "Associacao de fontes": ((8, 9, 10), None),
+    "P conv. passiva": ((1, 2, 3),
+        "1. Escreve a tensao U e a corrente I do elemento, com os sinais das referencias do enunciado.\n"
+        "2. Ve por que terminal entra a seta da corrente: 1 se entra pelo +, 0 se entra pelo -.\n"
+        "3. EXE: P = U I (entra pelo +) ou P = -U I.\n"
+        "4. P positivo: absorve (carga). P negativo: fornece (fonte)."),
+    "P = UI = RI^2 = U^2/R": ((2, 11),
+        "1. Preenche exatamente 2 dos 4 campos (P, U, I, R) e deixa os outros vazios.\n"
+        "2. EXE: calcula os outros 2 com P = U I, U = R I.\n"
+        "=P = U I = R I^2 = U^2 / R"),
+    "Energia e custo": ((4,),
+        "1. Para cada patamar escreve a potencia P (W) e o tempo t (horas). Patamares que nao ha: vazios.\n"
+        "2. Escreve o preco do kWh (vazio = 0.20 EUR).\n"
+        "3. EXE: E = soma de P t em kWh, em J (x 3.6e6) e o custo."),
+    "Fio R = rho l / A": ((12, 13),
+        "1. Deixa VAZIO o campo que queres calcular e preenche os outros.\n"
+        "2. rho e a resistividade do material (cobre 1.7e-8 Ohm m; ve a tabela na teoria).\n"
+        "3. D e o diametro do fio em m (2 mm = 2m: usa F3).\n"
+        "4. EXE: A = pi D^2 / 4 e resolve R = rho l / A."),
+    "Condensador plano": ((16, 18),
+        "1. Deixa VAZIO o campo que queres calcular e preenche os outros.\n"
+        "2. eR: constante dieletrica (ar 1; ve a tabela na teoria). r: raio das placas; d: distancia entre elas (m).\n"
+        "3. EXE: A = pi r^2 e resolve C = e0 eR A / d (e0 = 8.854e-12)."),
+    "Condensador q, V, Ec, i": ((15, 17),
+        "1. Preenche exatamente 2 de C, V, q e Ec.\n"
+        "2. Opcional: dv/dt para a corrente i = C dv/dt.\n"
+        "3. EXE: calcula os outros.\n"
+        "=q = C V ; Ec = C V^2 / 2"),
+    "Associacao de fontes": ((8, 9, 10),
+        "Fontes de tensao em serie ou de corrente em paralelo.\n"
+        "1. Escreve o valor de cada fonte. Escolhe um sentido: as fontes no sentido oposto levam sinal -.\n"
+        "2. Fontes que nao ha: campos vazios.\n"
+        "3. EXE: a fonte equivalente e a soma algebrica.\n"
+        "!So se juntam fontes de tensao em paralelo (ou de corrente em serie) se forem iguais."),
 }
 
 

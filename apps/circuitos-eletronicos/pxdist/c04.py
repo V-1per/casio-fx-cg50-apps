@@ -332,8 +332,39 @@ CALC = [
   ("TP5 Ex2", "Estrela (centro no b): Ra = 5 ate a, Rb = 4 ate baixo, Rc = 10 ate c. Triangulo?", ["5", "4", "10"])])),
 ]
 AJUDA = {
- "Serie": ((1,), None),
- "Paralelo": ((2, 3, 4), None),
+ "Serie": ((1,),
+  "1. Escreve as resistencias em serie (as que nao ha ficam vazias). 4.7k: escreve 4.7 e F1.\n"
+  "2. EXE: Req = soma.\n"
+  "!Em serie: a mesma corrente passa em todas."),
+ "Paralelo": ((2, 3, 4),
+  "1. Escreve as resistencias em paralelo (as que nao ha ficam vazias).\n"
+  "2. EXE: com 2, Req = R1 R2 / (R1 + R2); com mais, 1/Req = soma de 1/R.\n"
+  "!Req e sempre menor que a menor R."),
+ "Req por expressao (+ //)": ((9, 6),
+  "1. Escreve a associacao como uma conta: + para serie, // para paralelo (carrega 2 vezes em DIV) e ( ) para agrupar.\n"
+  "Ex.: 10+(20//30) e 10 em serie com (20 em paralelo com 30). Valores em k: 4.7 e F1.\n"
+  "2. Opcional: a tensao U da fonte, para a corrente total.\n"
+  "3. EXE: mostra as reducoes de dentro para fora, Req e I = U / Req."),
+ "Paralelo inverso (R2?)": ((3,),
+  "Que R2 por em paralelo com R1 para dar Req?\n"
+  "1. Escreve o Req que queres e a R1 que ja existe (R1 tem de ser maior que Req).\n"
+  "2. EXE: R2 = R1 Req / (R1 - Req)."),
+ "Divisor de tensao": ((10,),
+  "Duas resistencias em serie com uma tensao Vs.\n"
+  "1. Escreve Vs, R1 e R2.\n"
+  "2. EXE: V1 = Vs R1 / (R1 + R2), V2 = Vs R2 / (R1 + R2) e a corrente."),
+ "Divisor de corrente": ((11,),
+  "Duas resistencias em paralelo com uma corrente total It.\n"
+  "1. Escreve It, R1 e R2.\n"
+  "2. EXE: I1 = It R2 / (R1 + R2) e I2 = It R1 / (R1 + R2).\n"
+  "!Cada corrente usa a R da OUTRA."),
+ "Triangulo -> estrela": ((12,),
+  "1. Escreve as 3 resistencias do triangulo, cada uma entre dois nos (a, b, c).\n"
+  "2. EXE: cada R da estrela = produto das 2 ligadas a esse no / soma das 3.\n"
+  "!Da nome aos nos no desenho antes de comecar."),
+ "Estrela -> triangulo": ((13,),
+  "1. Escreve as 3 resistencias da estrela (de cada no ao centro).\n"
+  "2. EXE: N = RaRb + RbRc + RcRa e cada R do triangulo = N / R do no oposto."),
 }
 def main():
  chapter("TP4 Resistencias", TEORIA, PR, CALC, AJUDA)

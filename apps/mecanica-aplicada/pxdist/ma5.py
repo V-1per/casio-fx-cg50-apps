@@ -198,10 +198,29 @@ CALC = [
   (PR[3][0], PR[3][2], ["0.5", "4.01", "1000", "30", "0.1", "1"])])),
 ]
 AJUDA = {
- "Energia: T1 + V1 + U = T2 + V2": ((4, 3, 6), None),
- "Normal numa curva (Newton)": ((1, 0), None),
- "Impulso em plano inclinado": ((5, 2), None),
- "Mola + atrito em rampa": ((4, 3, 2), None),
+ "Energia: T1 + V1 + U = T2 + V2": ((4, 3, 6),
+  "Para saber a velocidade v2 numa posicao 2.\n"
+  "1. Escreve m (vazio = 1 kg: se so ha peso, v2 nao depende de m) e v1.\n"
+  "2. Escreve as alturas h1 e h2 (mesma referencia).\n"
+  "3. U(nc): trabalho das forcas nao conservativas (atrito = negativo).\n"
+  "4. Com mola: rigidez c e deformacoes xi1 e xi2.\n"
+  "5. EXE: T1 + V1 + U = T2 + V2 da T2 e v2.\n"
+  "!Se T2 der negativo, o corpo nao chega a posicao 2."),
+ "Normal numa curva (Newton)": ((1, 0),
+  "1. Escreve m, a velocidade v nesse ponto e o raio da curva rho.\n"
+  "2. phi: angulo entre o peso e a normal para FORA (0 = fundo do arco, 180 = topo).\n"
+  "3. EXE: m v^2/rho = N - m g cos(phi) da a forca normal N.\n"
+  "!N negativo: perde o contacto."),
+ "Impulso em plano inclinado": ((5, 2),
+  "1. Escreve v1, a inclinacao beta e mu (vazio = sem atrito).\n"
+  "2. Escreve o tempo tau e o sentido: 1 a subir, -1 a descer.\n"
+  "3. EXE: m v2 - m v1 = impulso do peso + atrito; da v2 e a distancia."),
+ "Mola + atrito em rampa": ((4, 3, 2),
+  "Corpo que bate numa mola e a comprime ate parar.\n"
+  "1. Escreve m e a velocidade no contacto com a mola.\n"
+  "2. Escreve a rigidez c em N/m (10 N/cm = 1000 N/m).\n"
+  "3. Escreve beta (0 = horizontal), mu (vazio = 0) e o sentido (1 a subir, -1 a descer).\n"
+  "4. EXE: equacao de 2o grau em xi; so a raiz positiva serve. Da a compressao maxima e a forca."),
 }
 def main():
  chapter("MA5 Dinamica do ponto", TEORIA, PR, CALC, AJUDA)

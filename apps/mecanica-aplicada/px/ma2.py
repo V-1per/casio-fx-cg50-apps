@@ -331,7 +331,33 @@ CALC = [
 
 
 AJUDA = {
-    "Lei x = c2 t^2 + c1 t + c0": ((0, 2), None),
+    "Lei x = c2 t^2 + c1 t + c0": ((0, 2),
+        "Para um movimento com aceleracao constante (lei de 2o grau).\n"
+        "1. Escreve x0 e v0 (posicao e velocidade em t = 0).\n"
+        "2. Escreve um instante t2 e a posicao x2 nesse instante (dados do enunciado).\n"
+        "3. Opcional: o instante t que queres saber.\n"
+        "4. EXE: c0 = x0, c1 = v0, c2 sai de x(t2) = x2; da x(t), v(t) e a = 2 c2."),
+    "Polias com correia (Ex2)": ((3, 4),
+        "Carga presa por um fio a polia 2; correia liga a polia 2 a polia 3.\n"
+        "1. Escreve os raios: R2 (onde passa a correia na polia 2), r2 (onde enrola o fio da carga) e R3 (correia na polia 3).\n"
+        "2. r(M): raio do ponto M da polia 3 que queres estudar.\n"
+        "3. Escreve v e a da carga no instante pedido (a vazio = 0).\n"
+        "4. EXE: w2 = v/r2, w3 = R2 w2/R3 e a velocidade e aceleracao de M (an, at)."),
+    "Correia sobre polia (15.21)": ((5, 3),
+        "1. Escreve o raio da polia e a velocidade da correia.\n"
+        "2. at da correia: a aceleracao dela (vazio = 0).\n"
+        "3. r do ponto: distancia ao eixo do ponto que queres (vazio = na periferia).\n"
+        "4. EXE: w = v/r, alfa = at/r e a aceleracao do ponto (an = w^2 r, at = alfa r)."),
+    "Engrenagem com braco (15.50)": ((4,),
+        "Engrenagem A fixa ao eixo, braco AB a rodar e engrenagem B no fim do braco.\n"
+        "1. Escreve wA (engrenagem A) e wAB (braco), na mesma unidade (rpm ou rad/s).\n"
+        "2. Sinal: anti-horario +, horario -.\n"
+        "3. Escreve os raios rA e rB.\n"
+        "4. EXE: no ponto de contacto as velocidades sao iguais; da wB e o sentido."),
+    "Rotacao: w, rpm, v, at, an": ((1, 2),
+        "1. Escreve w (rad/s) OU n (rpm), deixa o outro vazio.\n"
+        "2. Escreve alfa (vazio = 0) e a distancia r do ponto ao eixo.\n"
+        "3. EXE: converte rpm <-> rad/s e da v = w r, at = alfa r, an = w^2 r."),
 }
 
 

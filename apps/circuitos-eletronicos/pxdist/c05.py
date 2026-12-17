@@ -333,8 +333,30 @@ CALC = [
   ("U fonte", "V", "vazio = sem fonte (so Req)")], c_reqx, d_ex1, EX_RQ)),
 ]
 AJUDA = {
- "KCL num no": ((3, 4, 7), None),
- "Req por expressao (+ //)": ((), None),
+ "Triangulo -> estrela": ((0, 1),
+  "1. Escreve as 3 resistencias do triangulo, cada uma entre dois nos (a, b, c).\n"
+  "2. EXE: cada R da estrela = produto das 2 ligadas a esse no / soma das 3.\n"
+  "!Da nome aos nos no desenho antes de comecar."),
+ "Estrela -> triangulo": ((0, 2),
+  "1. Escreve as 3 resistencias da estrela (de cada no ao centro).\n"
+  "2. EXE: N = RaRb + RbRc + RcRa e cada R do triangulo = N / R do no oposto."),
+ "Ponte: Req e IT": ((1, 2),
+  "Ponte com 5 resistencias: nos T (topo), L (esquerda), R (direita) e B (base).\n"
+  "1. Escreve as 5 R da ponte: T-L, T-R, L-R (a do meio), L-B e R-B.\n"
+  "2. Opcional: uma R em serie com a ponte e uma R em paralelo com os terminais.\n"
+  "3. Opcional: a tensao V da fonte.\n"
+  "4. EXE: passa o triangulo T-L-R a estrela, junta os ramos e da Req, IT e as correntes."),
+ "KCL num no": ((3, 4, 7),
+  "Para achar a corrente desconhecida X de um no.\n"
+  "1. Escolhe o sentido de X como a SAIR do no.\n"
+  "2. Escreve as correntes que ENTRAM e as que SAEM (sem X). As que nao ha ficam vazias.\n"
+  "3. EXE: soma das que entram = soma das que saem, e da X.\n"
+  "!X negativo: na realidade entra no no."),
+ "Req por expressao (+ //)": ((),
+  "1. Escreve a associacao como uma conta: + para serie, // para paralelo (carrega 2 vezes em DIV) e ( ) para agrupar.\n"
+  "Ex.: 10+(20//30) e 10 em serie com (20 em paralelo com 30). Valores em k: 4.7 e F1.\n"
+  "2. Opcional: a tensao U da fonte, para a corrente total.\n"
+  "3. EXE: mostra as reducoes de dentro para fora, Req e I = U / Req."),
 }
 def main():
  chapter("TP5 Ponte e KCL", TEORIA, PR, CALC, AJUDA)

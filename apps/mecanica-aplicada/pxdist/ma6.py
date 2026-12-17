@@ -232,7 +232,32 @@ CALC = [
   ("dim 1", "m", "L, r ou a"), ("dim 2", "m", "h ou b")], lambda v: tabela(v)[0])),
 ]
 AJUDA = {
- "Reacoes em eixo fixo (Ex5)": ((7, 6, 0), None),
+ "Reacoes em eixo fixo (Ex5)": ((7, 6, 0),
+  "Corpo a rodar num eixo vertical Az com apoios A (em baixo) e B (a AB acima).\n"
+  "1. Escreve m e o centro de massa (xC, yC) no referencial de A.\n"
+  "2. Escreve Izz, Iyz e Ixz em A (usa Steiner e a rotacao do tensor se for preciso).\n"
+  "3. Escreve o binario M, o instante t, w0 (vazio = 0) e a distancia AB.\n"
+  "4. EXE: eps = M/Izz, w = w0 + eps t e as reacoes em A e B."),
+ "Rotacao do tensor (gamma)": ((1, 2),
+  "1. Escreve os momentos principais I_eta e I_zeta (zeta = eixo de simetria).\n"
+  "2. Escreve gamma: o angulo de rotacao em torno do eixo C xi.\n"
+  "3. EXE: I'zz, I'yy e I'yz no referencial rodado.\n"
+  "4. Depois usa Steiner para passar ao referencial do apoio."),
+ "Steiner (eixos paralelos)": ((3,),
+  "1. Escreve I_C: momento de inercia pelo centro de massa.\n"
+  "2. Escreve a massa m e a distancia d entre os dois eixos paralelos.\n"
+  "3. EXE: I = I_C + m d^2.\n"
+  "!So funciona a partir do eixo que passa pelo centro de massa."),
+ "Corpo composto (centro de massa)": ((5,),
+  "1. Para cada parte escreve a massa m e a posicao d do seu centro de massa.\n"
+  "2. Uma cavidade (furo) entra com massa NEGATIVA.\n"
+  "3. EXE: d_C = soma(m d) / soma(m)."),
+ "Tabela de inercias": ((4,),
+  "1. Escolhe o tipo: 1 barra, 2 cilindro, 3 cone, 4 esfera, 5 placa, 6 disco.\n"
+  "2. Escreve a massa m.\n"
+  "3. dim 1: L (barra), r (cilindro, cone, esfera, disco) ou a (placa).\n"
+  "4. dim 2: h (cilindro, cone) ou b (placa); vazio nos outros.\n"
+  "5. EXE: momentos de inercia pelo centro e por outros eixos."),
 }
 def main():
  chapter("MA6 Dinamica do solido", TEORIA, PR, CALC, AJUDA)

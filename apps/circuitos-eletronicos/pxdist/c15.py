@@ -395,7 +395,33 @@ E_D2Y = [ex_pr(PR, 1, ["12.5", "5", "10"]),
 E_Y2D = [("TP5 Ex2", "9 Ohm em serie ate a; a-c 10, a-b 5, c-b 10, c-baixo 8, b-baixo 4 (Ohm). Estrela com "
    "centro em b: 5 ate a, 4 ate baixo, 10 ate c. Req? (a=a, b=baixo, c=c)", ["5", "4", "10"])]
 AJUDA = {
- "R = rho x L / A": ((0,), None),
+ "R = rho x L / A": ((0,),
+  "1. Deixa VAZIO o que queres calcular (R, rho, L ou A).\n"
+  "2. A seccao: escreve A em m2, ou deixa A vazio e escreve o diametro d.\n"
+  "3. rho: resistividade (cobre 1.678e-8 Ohm m).\n"
+  "4. EXE: resolve R = rho L / A e da tambem A em mm2 e o diametro."),
+ "R(T) temperatura": ((1,),
+  "1. Deixa VAZIO um de R20, alpha, T, RT.\n"
+  "2. R20: resistencia a 20 C. alpha: coeficiente de temperatura (cobre 0.00391).\n"
+  "3. Temperaturas negativas: com a tecla (-).\n"
+  "4. EXE: resolve RT = R20 (1 + alpha (T - 20))."),
+ "Potencia P, V, I, R": ((2,),
+  "1. Preenche 2 dos 4 campos e deixa os outros 2 vazios.\n"
+  "2. EXE: calcula os outros.\n"
+  "=P = V I = R I^2 = V^2 / R"),
+ "Ponte Req": ((5, 6),
+  "Ponte com nos a (em cima), b (em baixo), c e n (os do meio).\n"
+  "1. Escreve R1 (a-c), R2 (c-b), R3 (a-n), R4 (n-b) e R5 (c-n, a do meio).\n"
+  "2. Opcional: Rp em paralelo entre a e b, e a fonte V.\n"
+  "3. EXE: ve se a ponte esta equilibrada (R1/R2 = R3/R4: I5 = 0); se nao, resolve pelos nos.\n"
+  "Da Vc, Vn, as correntes e Req."),
+ "Triangulo -> estrela": ((7,),
+  "1. Escreve as 3 resistencias do triangulo, cada uma entre dois nos (a, b, c).\n"
+  "2. EXE: cada R da estrela = produto das 2 ligadas a esse no / soma das 3.\n"
+  "!Da nome aos nos no desenho antes de comecar."),
+ "Estrela -> triangulo": ((8,),
+  "1. Escreve as 3 resistencias da estrela (de cada no ao centro).\n"
+  "2. EXE: N = RaRb + RbRc + RcRa e cada R do triangulo = N / R do no oposto."),
 }
 def main():
  chapter("TP15 Revisoes", TEORIA, PR, CALC, AJUDA)

@@ -350,8 +350,21 @@ E_TN = [ex_pr(PR, 0, ["793/185", "", "159k/185", ""]), ex_pr(PR, 2, ["", "2", "4
          "Com IN = 1 A e RN = 4 Ohm: Vth?", ["", "1", "4", ""])]
 
 
+AJUDA = {
+    "Escada Vs-Rs-Rsh-Ro (+RL)": ((7, 1, 2, 3),
+        "Fonte Vs com Rs em serie, Rsh de X a massa e Ro de X ate a saida A.\n"
+        "1. Escreve Vs, Rs, Rsh e Ro.\n"
+        "2. Opcional: a carga RL.\n"
+        "3. EXE: Vth = Vs Rsh / (Rs + Rsh) e Rth = Rs // Rsh + Ro; com RL, IL, VL e PL."),
+    "Thevenin <-> Norton + RL": ((5, 4, 6),
+        "1. Preenche 2 de Vth, IN e Rth (= RN) e deixa o terceiro vazio.\n"
+        "2. Opcional: a carga RL.\n"
+        "3. EXE: Vth = RN IN ou Rth = Vth / IN e a corrente, tensao e potencia na carga."),
+}
+
+
 def main():
-    chapter("TP12 Thevenin e Norton", TEORIA, PR, CALC)
+    chapter("TP12 Thevenin e Norton", TEORIA, PR, CALC, AJUDA)
 
 
 if __name__ == "__main__":

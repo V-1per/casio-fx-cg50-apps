@@ -265,7 +265,13 @@ E_D2Y = [ex_pr(PR, 1, ["12.5", "5", "10"]),
    ("TP5 Ex3", "Bateria 25 V entre T e Bt. T-L 10, T-R 20, L-R 50, L-Bt 25, R-Bt 30; 15 Ohm T-Bt. IT? "
    "Triangulo T-L-R: a=T, b=L, c=R.", ["10", "50", "20"])]
 AJUDA = {
- "Transformacao de fontes": ((4,), None),
+ "Transformacao de fontes": ((4,),
+  "1. Escreve V (fonte em serie com R) OU I (fonte em paralelo com R), e a R.\n"
+  "2. EXE: a outra forma. A R e a mesma nas duas."),
+ "Triangulo -> estrela": ((3,),
+  "1. Escreve as 3 resistencias do triangulo, cada uma entre dois nos (a, b, c).\n"
+  "2. EXE: cada R da estrela = produto das 2 ligadas a esse no / soma das 3.\n"
+  "!Da nome aos nos no desenho antes de comecar."),
 }
 def main():
  chapter("Aula 13 Revisoes", TEORIA, PR, CALC, AJUDA)

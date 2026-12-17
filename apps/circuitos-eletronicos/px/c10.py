@@ -512,8 +512,26 @@ CALC = [
 
 
 AJUDA = {
-    "Transformacao de fontes": ((4,), None),
-    "Divisor / serie / paralelo": ((), None),
+    "Transformacao de fontes": ((4,),
+        "Fonte de tensao Vs em serie com R <-> fonte de corrente Is em paralelo com a mesma R.\n"
+        "1. Preenche 2 dos 3 campos; o vazio e o que se calcula.\n"
+        "2. EXE: Is = Vs / R ou Vs = R Is.\n"
+        "!A seta de Is aponta para o + de Vs."),
+    "Thevenin / Norton + RL": ((5, 6, 7, 8, 9),
+        "1. Calcula no circuito 2 de: Vth (tensao em aberto), IN (corrente de curto) e Rth (com as fontes anuladas).\n"
+        "2. Escreve esses 2 e deixa o terceiro vazio.\n"
+        "3. Opcional: a carga RL.\n"
+        "4. EXE: o que falta, a potencia maxima (com RL = Rth) e IL, VL e PL na carga."),
+    "Sobreposicao (soma)": ((1, 2, 3),
+        "1. Calcula a grandeza pedida com cada fonte sozinha (as outras anuladas: V em curto, I em aberto).\n"
+        "2. Escreve cada parcial com o seu sinal.\n"
+        "3. Opcional: R, para a potencia.\n"
+        "4. EXE: total = soma das parciais; P = R total^2.\n"
+        "!A potencia NAO se soma por parciais."),
+    "Divisor / serie / paralelo": ((),
+        "1. Escreve R1 e R2.\n"
+        "2. Se estao em serie com uma tensao, escreve Vtotal; se estao em paralelo com uma corrente, escreve Itotal.\n"
+        "3. EXE: Req em serie e em paralelo e o divisor de tensao ou de corrente."),
 }
 
 

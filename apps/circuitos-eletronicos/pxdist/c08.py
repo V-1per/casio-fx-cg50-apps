@@ -327,7 +327,24 @@ CALC = [
            ("R1", "Ohm", "topo esq."), ("R2", "Ohm", "topo dir."),
            ("R3", "Ohm", "ramo central (Vo)")], c_mesh2, d_e1s, EXM)),
 ]
+AJUDA = {
+ "Sistema 2x2 (Cramer)": ((7, 3),
+  "1. Escreve as equacoes das malhas na forma [R][I] = [V], uma linha por malha.\n"
+  "2. Na grelha: cada linha e uma equacao; as colunas a sao os coeficientes de I1, I2...; a ultima coluna b e o lado direito.\n"
+  "3. Diagonal: soma das R da malha. Fora da diagonal: menos a R partilhada.\n"
+  "4. Setas para mudar de casa; EXE resolve pela regra de Cramer, com os determinantes."),
+ "Sistema 3x3 (Sarrus)": ((8, 3),
+  "1. Escreve as equacoes das malhas na forma [R][I] = [V], uma linha por malha.\n"
+  "2. Na grelha: cada linha e uma equacao; as colunas a sao os coeficientes de I1, I2...; a ultima coluna b e o lado direito.\n"
+  "3. Diagonal: soma das R da malha. Fora da diagonal: menos a R partilhada.\n"
+  "4. Setas para mudar de casa; EXE resolve pela regra de Cramer, com os determinantes."),
+ "2 malhas (caso tipo)": ((2, 1, 0),
+  "Duas malhas: fonte V1 a esquerda, V2 a direita, R3 no ramo do meio.\n"
+  "1. Escreve V1 e V2 (+ em cima) e R1 (topo esquerdo), R2 (topo direito), R3 (meio).\n"
+  "2. EXE: monta as 2 equacoes, resolve por Cramer e da I1, I2, a corrente em R3 (I1 - I2) e Vo.\n"
+  "!Se o teu circuito for diferente, usa o Sistema 2x2."),
+}
 def main():
- chapter("TP8 Metodo das malhas", TEORIA, PR, CALC)
+ chapter("TP8 Metodo das malhas", TEORIA, PR, CALC, AJUDA)
 if __name__ == "__main__":
  main()

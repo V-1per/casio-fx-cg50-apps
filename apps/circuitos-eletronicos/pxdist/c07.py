@@ -240,7 +240,33 @@ CALC = [
  ("Potencia U x I", lambda: form("Potencia (conv. passiva)", [("U", "V", "+ por onde I entra"), ("I", "A", "")],
          c_pow, d_conv, EX_PW)),
 ]
+AJUDA = {
+ "Serie e paralelo": ((3, 5),
+  "1. Escreve as resistencias (as que nao ha ficam vazias).\n"
+  "2. EXE: da o resultado das duas formas: todas em serie (soma) e todas em paralelo (soma das condutancias).\n"
+  "Usa a que corresponde ao teu circuito."),
+ "Divisor de corrente": ((6, 5),
+  "Resistencias em PARALELO com uma corrente total.\n"
+  "1. Escreve a corrente total e as resistencias.\n"
+  "2. EXE: v = I / Gt e a corrente em cada uma, Ik = v / Rk."),
+ "Projeto divisor de tensao": ((4, 3),
+  "Para escolher as R de um divisor que de certas tensoes.\n"
+  "1. Escreve a tensao da fonte e as tensoes que queres nos nos, de cima para baixo.\n"
+  "2. Escreve a corrente I que queres na cadeia.\n"
+  "3. EXE: cada R = (tensao antes - tensao depois) / I; a ultima vai ate a massa (0 V)."),
+ "Divisor de tensao": ((4, 3),
+  "Para resistencias em SERIE com uma tensao total U.\n"
+  "1. Escreve U e as resistencias (as que nao ha ficam vazias).\n"
+  "2. EXE: I = U / Rt e a tensao em cada uma.\n"
+  "=Uk = U Rk / Rt"),
+ "Contar equacoes": ((0, 1),
+  "1. Conta os nos n e os ramos r do circuito.\n"
+  "2. EXE: n - 1 equacoes de KCL e r - (n - 1) de KVL, mais as equacoes caracteristicas."),
+ "Potencia U x I": ((7, 8),
+  "1. Escreve U e I com a convencao passiva: + de U por onde a corrente entra.\n"
+  "2. EXE: P = U I. Positiva: absorve. Negativa: fornece."),
+}
 def main():
- chapter("TP7 KCL+KVL e divisores", TEORIA, PR, CALC)
+ chapter("TP7 KCL+KVL e divisores", TEORIA, PR, CALC, AJUDA)
 if __name__ == "__main__":
  main()

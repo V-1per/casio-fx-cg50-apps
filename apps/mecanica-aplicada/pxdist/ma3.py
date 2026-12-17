@@ -252,5 +252,43 @@ CALC = [
   ("vAx", "", ""), ("vAy", "", ""), ("w", "rad/s", "anti-horario +"),
   ("rABx", "", "B - A"), ("rABy", "", "")], c_rel, d_plano)),
 ]
+AJUDA = {
+ "Biela-manivela horizontal (colar)": ((6, 8),
+  "Manivela AB roda em A; biela BD; o colar D anda numa guia horizontal.\n"
+  "1. Escreve r = AB, l = BD e h (altura da guia acima de A; 0 se passa em A).\n"
+  "2. theta: angulo de AB com a horizontal, na posicao pedida.\n"
+  "3. w AB: anti-horario +; em rpm escreve n*pi/30. alfa AB vazio = 0.\n"
+  "4. EXE: velocidade do colar D, w da biela e os passos."),
+ "Biela-manivela vertical (pistao)": ((6, 8),
+  "Motor: manivela AB, biela BD, pistao D na vertical de A.\n"
+  "1. Escreve r = AB e l = BD.\n"
+  "2. theta: angulo de AB com a vertical.\n"
+  "3. w AB: horario = negativo (ex.: -2000*pi/30). alfa AB vazio = 0.\n"
+  "4. EXE: velocidade do pistao, w da biela e os passos."),
+ "Barra com 2 guias": ((7, 1),
+  "Barra AB com A e B a deslizar em duas guias (fendas).\n"
+  "1. Escreve o comprimento L = AB e o angulo da barra (de A para B, medido de x).\n"
+  "2. Escreve a direcao de cada guia (angulo da fenda de A e da de B).\n"
+  "3. Conhecida: 1 se sabes vA, 2 se sabes vB. Em v escreve esse valor, com sinal ao longo da guia.\n"
+  "4. Opcional: d, distancia de A a um ponto D da barra.\n"
+  "5. EXE: resolve vB = vA + w x rAB e da a outra velocidade e w."),
+ "CIR (centro instantaneo)": ((4, 5),
+  "1. Escreve as coordenadas de A, o angulo de vA (de x) e |vA|.\n"
+  "2. Escreve as coordenadas de B e o angulo de vB (so a direcao).\n"
+  "3. Opcional: um ponto P para saber vP.\n"
+  "4. EXE: o CIR I e o cruzamento das perpendiculares a vA (por A) e a vB (por B).\n"
+  "=w = vA / AI ; vB = w BI ; vP = w PI"),
+ "Projecao das velocidades": ((3,),
+  "Usa quando sabes vA e so a DIRECAO de vB.\n"
+  "1. Escreve |vA| e o angulo de vA (de x).\n"
+  "2. Escreve o angulo da barra AB (de A para B) e o angulo de vB.\n"
+  "3. EXE: as projecoes de vA e vB sobre AB sao iguais; da |vB|.\n"
+  "!Nao serve se vB for perpendicular a AB: usa o CIR."),
+ "vB = vA + w x rAB": ((1, 2),
+  "1. Escreve as componentes de vA (x e y).\n"
+  "2. Escreve w (anti-horario +).\n"
+  "3. Escreve rAB = B - A (componentes x e y).\n"
+  "4. EXE: vB = vA + w x rAB, com |vB| e o angulo."),
+}
 def main():
- chapter("MA3 Mov. plano: velocidades", TEORIA, PR, CALC)
+ chapter("MA3 Mov. plano: velocidades", TEORIA, PR, CALC, AJUDA)

@@ -217,8 +217,22 @@ CALC = [
   lambda v: circular(v)[0], d_circ)),
 ]
 AJUDA = {
- "Ponto: x(t), y(t), z(t)": ((7, 1, 2, 4), None),
- "an = v^2/rho (1 incognita)": ((5, 4), None),
+ "Ponto: x(t), y(t), z(t)": ((7, 1, 2, 4),
+  "1. Escreve as equacoes do movimento x(t), y(t) e z(t) (z vazio = movimento plano). O t escreve-se com a tecla X,theta,T.\n"
+  "2. Escreve o instante t pedido.\n"
+  "3. EXE: posicao r, velocidade v = dr/dt e aceleracao a = dv/dt nesse instante.\n"
+  "4. Depois: at (projecao de a na direcao de v), an (o resto de a) e o raio de curvatura.\n"
+  "=rho = v^2 / an\n"
+  "As unidades sao as das equacoes (ex.: cm, cm/s, cm/s^2)."),
+ "an = v^2/rho (1 incognita)": ((5, 4),
+  "1. Preenche dois dos tres campos (v, rho, an) e deixa VAZIO o que queres calcular.\n"
+  "2. km/h para m/s: escreve 72/3.6. Aceleracao em g: escreve 3*9.81.\n"
+  "3. EXE: resolve an = v^2 / rho para o campo vazio."),
+ "Movimento circular (w, alfa, r)": ((6, 4),
+  "1. Escreve o raio r e a velocidade angular w (rad/s). Se vier em rpm: n*pi/30.\n"
+  "2. Escreve alfa (rad/s^2); vazio = 0 (rotacao uniforme).\n"
+  "3. EXE: v = w r, at = alfa r, an = w^2 r e a aceleracao total.\n"
+  "!an aponta para o centro; at e tangente a trajetoria."),
 }
 def main():
  chapter("MA1 Cinematica do ponto", TEORIA, PR, CALC, AJUDA)

@@ -303,7 +303,28 @@ CALC = [
   ("q5", "V", ""), ("q6", "V", "")], c_path, None, EX_PATH)),
 ]
 AJUDA = {
- "Divisor de tensao": ((9,), None),
+ "KVL malha unica": ((7, 0, 8),
+  "Circuito com uma so malha: a mesma corrente I em tudo.\n"
+  "1. Escolhe o sentido de I.\n"
+  "2. Escreve as fontes: + se I sai pelo + da fonte, - se sai pelo -.\n"
+  "3. Escreve as resistencias. Campos que nao ha: vazios.\n"
+  "4. EXE: I = soma das fontes / soma das R, as tensoes nas R e o balanco de potencias."),
+ "Divisor de tensao": ((9,),
+  "Para resistencias em SERIE com uma tensao total U.\n"
+  "1. Escreve U e as resistencias (as que nao ha ficam vazias).\n"
+  "2. EXE: I = U / Rt e a tensao em cada uma.\n"
+  "=Uk = U Rk / Rt"),
+ "R via potencia": ((10, 7),
+  "Malha unica com uma R desconhecida Rx, sabendo a potencia numa R conhecida Rk.\n"
+  "1. Escreve a tensao da fonte U.\n"
+  "2. Escreve a soma de todas as R conhecidas (incluindo Rk).\n"
+  "3. Escreve Rk e a potencia Pk nela.\n"
+  "4. EXE: I = sqrt(Pk / Rk) e Rx = U / I - soma das R."),
+ "Uab por caminho": ((6, 4, 2),
+  "Tensao entre a e b andando por um caminho de a ate b.\n"
+  "1. Percorre o caminho de a para b, elemento a elemento.\n"
+  "2. Em cada um escreve a tensao: +U se entras pelo +, -U se entras pelo -.\n"
+  "3. EXE: Uab = soma das quedas (e Uba = -Uab)."),
 }
 def main():
  chapter("TP6 KVL", TEORIA, PR, CALC, AJUDA)

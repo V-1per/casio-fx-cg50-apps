@@ -172,5 +172,27 @@ CALC = [
   (PR[3][0], PR[3][2], ["50", "150", "60", "-900*pi/30", ""]),
   (PR[4][0], PR[4][2], ["50", "150", "120", "-900*pi/30", ""])])),
 ]
+AJUDA = {
+ "aB = aA + alfa x r - w^2 r": ((0, 1),
+  "1. Escreve as componentes de aA (x e y).\n"
+  "2. Escreve w e alfa do corpo (anti-horario +; alfa vazio = 0). O w costuma vir da analise de velocidades.\n"
+  "3. Escreve rAB = B - A.\n"
+  "4. EXE: aB = aA + alfa x rAB - w^2 rAB, com |aB| e o angulo."),
+ "Rolamento sem deslizar": ((2, 3),
+  "1. R: raio que toca na superficie.\n"
+  "2. ang. sup.: inclinacao da superficie (vazio = 0, horizontal).\n"
+  "3. vC e aC: velocidade e aceleracao do centro (+ no sentido do angulo).\n"
+  "4. O ponto: distancia ao centro e angulo (90 = topo, -90 = base).\n"
+  "5. EXE: w = -vC/R, alfa = -aC/R e a velocidade e aceleracao do ponto.\n"
+  "!O ponto de contacto tem v = 0, mas a aceleracao NAO e zero."),
+ "Biela-manivela horizontal (v e a)": ((4, 1),
+  "Igual a da velocidade, mas tambem da as aceleracoes.\n"
+  "1. Escreve r, l, h, theta (com a horizontal), w AB e alfa AB.\n"
+  "2. EXE: velocidades e depois aceleracoes do colar D e da biela."),
+ "Biela-manivela vertical (v e a)": ((4, 1),
+  "Igual a da velocidade, mas tambem da as aceleracoes.\n"
+  "1. Escreve r, l, theta (com a vertical), w AB (horario = negativo) e alfa AB.\n"
+  "2. EXE: velocidades e depois aceleracoes do pistao e da biela."),
+}
 def main():
- chapter("MA4 Mov. plano: aceleracoes", TEORIA, PR, CALC)
+ chapter("MA4 Mov. plano: aceleracoes", TEORIA, PR, CALC, AJUDA)

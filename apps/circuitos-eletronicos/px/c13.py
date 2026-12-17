@@ -451,7 +451,13 @@ E_D2Y = [ex_pr(PR, 1, ["12.5", "5", "10"]),
 
 
 AJUDA = {
-    "Transformacao de fontes": ((4,), None),
+    "Transformacao de fontes": ((4,),
+        "1. Escreve V (fonte em serie com R) OU I (fonte em paralelo com R), e a R.\n"
+        "2. EXE: a outra forma. A R e a mesma nas duas."),
+    "Triangulo -> estrela": ((3,),
+        "1. Escreve as 3 resistencias do triangulo, cada uma entre dois nos (a, b, c).\n"
+        "2. EXE: cada R da estrela = produto das 2 ligadas a esse no / soma das 3.\n"
+        "!Da nome aos nos no desenho antes de comecar."),
 }
 
 

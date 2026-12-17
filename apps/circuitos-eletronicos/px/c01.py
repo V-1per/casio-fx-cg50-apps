@@ -370,9 +370,25 @@ CALC = [
 
 
 AJUDA = {
-    "q = I x t": ((1, 4), None),
-    "Sinusoide AC": ((6, 7), None),
-    "U = E / q": ((2,), None),
+    "Parametros concentrados": ((0,),
+        "Ve se o circuito pode ser tratado com parametros concentrados.\n"
+        "1. Escreve o comprimento l do condutor (m), a velocidade do sinal v (m/s; luz = 3e8) e a frequencia f (Hz).\n"
+        "2. EXE: tp = l / v (tempo de propagacao) e T = 1 / f (periodo).\n"
+        "3. Se tp for muito menor que T (tp/T < 0.1), o modelo vale."),
+    "q = I x t": ((1, 4),
+        "1. Deixa VAZIO o campo que queres calcular e preenche os outros.\n"
+        "2. Unidades: q em C, I em A, t em s (1 h = 3600 s; 1 mA = 1m: usa F3).\n"
+        "3. EXE: resolve q = I t para o campo vazio."),
+    "Sinusoide AC": ((6, 7),
+        "1. Preenche UM de Imax, Ipp ou Irms (o que o enunciado da).\n"
+        "2. Preenche UM de f, w ou T.\n"
+        "3. Opcional: um instante t para calcular i(t).\n"
+        "4. EXE: da os outros.\n"
+        "=Ipp = 2 Imax ; Irms = Imax / sqrt(2)\n"
+        "=w = 2 pi f ; T = 1 / f"),
+    "U = E / q": ((2,),
+        "1. Deixa VAZIO o campo que queres calcular e preenche os outros.\n"
+        "2. EXE: resolve U = E / q (U em V, E em J, q em C)."),
 }
 
 

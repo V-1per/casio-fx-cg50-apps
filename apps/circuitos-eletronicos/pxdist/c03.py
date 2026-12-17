@@ -418,11 +418,41 @@ CALC = [
    ["4", "5"])])),
 ]
 AJUDA = {
- "EB = 0.5 L I^2": ((1,), None),
- "Roda V, I, R, P": ((6, 15), None),
- "Fio R = rho l / A": ((7, 8), None),
- "R vs temperatura": ((13, 14), None),
- "Topologia (malhas)": ((3, 4), None),
+ "Bobina L (+EB)": ((0, 2),
+  "1. Deixa VAZIO um de L, muR, N, A, l e preenche os outros.\n"
+  "2. muR: permeabilidade relativa (ar 1; ve a tabela). A: seccao em m2. l: comprimento em m.\n"
+  "3. Opcional: a corrente I para a energia EB = 0.5 L I^2.\n"
+  "4. EXE: resolve L = mu0 muR N^2 A / l (mu0 = 4 pi e-7)."),
+ "EB = 0.5 L I^2": ((1,),
+  "1. Deixa VAZIO o campo que queres calcular e preenche os outros.\n"
+  "2. EXE: resolve EB = 0.5 L I^2 (EB em J, L em H, I em A)."),
+ "Roda V, I, R, P": ((6, 15),
+  "1. Preenche exatamente 2 dos 4 campos (P, V, I, R).\n"
+  "2. EXE: calcula os outros 2.\n"
+  "=V = R I ; P = V I = R I^2 = V^2 / R"),
+ "Fio R = rho l / A": ((7, 8),
+  "1. Deixa VAZIO o campo que queres calcular e preenche os outros.\n"
+  "2. rho: resistividade (ve a tabela na teoria). d: diametro em m.\n"
+  "3. EXE: A = pi d^2 / 4 e resolve R = rho l / A."),
+ "R vs temperatura": ((13, 14),
+  "1. Deixa VAZIO o campo que queres calcular e preenche os outros.\n"
+  "2. alpha: coeficiente de temperatura do material (cobre 3.93e-3; ve a tabela).\n"
+  "3. EXE: resolve R2 = R1 (1 + alpha (T2 - T1))."),
+ "Cores -> valor": ((9, 10, 11),
+  "1. Converte cada cor no seu digito (ve a tabela de cores na teoria).\n"
+  "2. Escreve a 1a e 2a bandas; a 3a so se a resistencia tem 5 bandas.\n"
+  "3. mult: a potencia de 10 da banda multiplicadora (dourado -1, prateado -2).\n"
+  "4. tol: tolerancia em % (vazio = 5%).\n"
+  "5. EXE: R, o minimo e o maximo."),
+ "Valor -> cores": ((9, 10),
+  "1. Escreve R em Ohm (4.7k: escreve 4.7 e F1).\n"
+  "2. EXE: as cores das 4 bandas."),
+ "SMD": ((12,),
+  "1. Escreve o codigo que esta na resistencia (ex.: 104).\n"
+  "2. EXE: os primeiros algarismos sao o valor e o ultimo e a potencia de 10 (104 = 10 x 10^4 = 100 kOhm)."),
+ "Topologia (malhas)": ((3, 4),
+  "1. Conta os nos (pontos onde se ligam 2 ou mais elementos) e os ramos (caminhos entre nos).\n"
+  "2. EXE: malhas elementares = ramos - nos + 1."),
 }
 def main():
  chapter("TP3 L, Ohm, cores, T, P", TEORIA, PR, CALC, AJUDA)
