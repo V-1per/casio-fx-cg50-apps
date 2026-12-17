@@ -8,7 +8,7 @@ Três apps para a calculadora **Casio fx-CG50**, cada uma com ícone próprio no
 | **Mec Aplicada** | Mecânica Aplicada | Cinemática do ponto, rotação e transmissões, movimento plano (velocidades e acelerações), dinâmica do ponto e do sólido, solver de mecanismos planos |
 | **Materiais Met** | Materiais Metálicos | TTT e arrefecimento contínuo, diagrama Fe-C e aços, ferros fundidos, ligas de Cu/Al/Mg/Ti, diagramas isomorfos, tensão-deformação |
 
-Cada app tem **teoria**, **problemas resolvidos** (enunciado, método e resolução) e **calculadoras que mostram os passos**. Navega-se com as setas, EXE e EXIT. Nas calculadoras, as teclas F1 a F6 escrevem atalhos próprios de cada app (por exemplo k, M, µ nos Circuitos; π, √, x² na Mecânica e nos Materiais), mostrados numa barra no fundo do ecrã.
+Cada app tem **teoria**, **problemas resolvidos** (enunciado, método e resolução) e **calculadoras que mostram os passos**. Navega-se com as setas, EXE e EXIT. Nas calculadoras, as teclas F1 a F5 escrevem atalhos próprios de cada app (por exemplo k, M, µ nos Circuitos; π, √, x² na Mecânica e nos Materiais), mostrados numa barra no fundo do ecrã. A tecla **F6 (Teoria)** mostra, para a calculadora aberta, os passos para a usar, as páginas de teoria sobre ela e o que é cada campo.
 
 ## Versões do sistema da calculadora
 
