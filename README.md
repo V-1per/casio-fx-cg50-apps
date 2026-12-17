@@ -8,7 +8,7 @@ Três apps para a calculadora **Casio fx-CG50**, cada uma com ícone próprio no
 | **Mec Aplicada** | Mecânica Aplicada | Cinemática do ponto, rotação e transmissões, movimento plano (velocidades e acelerações), dinâmica do ponto e do sólido, solver de mecanismos planos |
 | **Materiais Met** | Materiais Metálicos | TTT e arrefecimento contínuo, diagrama Fe-C e aços, ferros fundidos, ligas de Cu/Al/Mg/Ti, diagramas isomorfos, tensão-deformação |
 
-Cada app tem **teoria**, **problemas resolvidos** (enunciado, método e resolução) e **calculadoras que mostram os passos**. Na versão com ícone navega-se com as setas, EXE e EXIT; há também uma versão de texto para calculadoras com o OS 3.80 (ver abaixo).
+Cada app tem **teoria**, **problemas resolvidos** (enunciado, método e resolução) e **calculadoras que mostram os passos**. Na versão Normal navega-se com as setas, EXE e EXIT; há também uma versão LITE (texto) para calculadoras com o OS 3.80 (ver abaixo).
 
 ## Primeiro: vê a versão do sistema da tua calculadora
 
@@ -21,17 +21,17 @@ Há duas versões das apps, e a que funciona depende da versão do sistema opera
 
 | OS da calculadora | Versão a instalar |
 |---|---|
-| 3.60 ou 3.70 (testados) | **Com ícone e setas**: cada app tem ícone no menu principal |
-| 3.80 | **Texto**: o PythonExtra não arranca no OS 3.80 (fica com o ecrã branco e volta ao menu, ou a calculadora reinicia), por isso só funciona a versão de texto |
-| outra / não sei | experimenta a versão com ícone; se não abrir, instala a de texto |
+| 3.60 ou 3.70 (testados) | **Normal**: cada app tem ícone no menu principal, setas e desenhos |
+| 3.80 | **LITE**: o PythonExtra não arranca no OS 3.80 (fica com o ecrã branco e volta ao menu, ou a calculadora reinicia), por isso só funciona a versão LITE |
+| outra / não sei | experimenta a Normal; se não abrir, instala a LITE |
 
 O instalador pergunta qual queres. As duas podem estar instaladas ao mesmo tempo.
 
-### A versão de texto
+### A versão LITE
 
 Corre na app **Python** que já vem na calculadora, por isso funciona em qualquer OS. Tem a mesma teoria, os mesmos problemas resolvidos e as mesmas calculadoras com passos, com as mesmas contas. O que muda:
 
-- abre-se na app **Python**: escolhe `CEtexto.py`, `MAtexto.py` ou `MMtexto.py` e carrega em **Run**;
+- abre-se na app **Python**: escolhe `CElite.py`, `MAlite.py` ou `MMlite.py` e carrega em **Run**;
 - escolhe-se escrevendo o número da opção e **EXE** (0 volta atrás); o texto pára a cada ecrã cheio (EXE continua);
 - nas calculadoras, cada valor é pedido um a um; EXE mantém o valor entre `[ ]`, `x` apaga (fica incógnita);
 - não tem desenhos nem o simulador de circuitos (precisam das setas).
@@ -40,7 +40,7 @@ Corre na app **Python** que já vem na calculadora, por isso funciona em qualque
 
 1. Descarrega `Instalar-Apps-fxCG50.exe` da página [Releases](../../releases).
 2. Liga a calculadora ao computador com o cabo USB e escolhe **USB Flash** na calculadora (tecla F1).
-3. Abre o instalador. Ele procura a calculadora, deixa escolher a versão (com ícone ou texto) e as apps, e verifica se há espaço.
+3. Abre o instalador. Ele procura a calculadora, deixa escolher a versão (Normal ou LITE) e as apps, e verifica se há espaço.
 4. Carrega em **Instalar**. No fim, o instalador lê de volta cada ficheiro da calculadora e confirma que ficou igual ao original.
    O botão **Verificar** só verifica, sem instalar: diz, para cada app, se está instalada, se faltam ficheiros (e quais) ou se é uma versão diferente.
 5. Antes de desligar o cabo, retira a calculadora em segurança (Ejetar).
@@ -60,18 +60,18 @@ Também funciona com Python 3: `python3 installer/build.py --sem-exe` e depois `
 
 ## Instalar à mão
 
-Versão de texto: descarrega `Apps-fxCG50-texto.zip` da página [Releases](../../releases), descompacta e copia todos os `.py` de dentro para a raiz da memória da calculadora (sem pastas). Funciona em qualquer computador.
+Versão LITE: descarrega `Apps-fxCG50-LITE.zip` da página [Releases](../../releases), descompacta e copia todos os `.py` de dentro para a raiz da memória da calculadora (sem pastas). Funciona em qualquer computador.
 
-Versão com ícone: copia para a raiz da memória da calculadora os ficheiros de `installer/payload/<app>/` (gerados por `python installer/build.py --sem-exe`): o `.g3a` e todos os `.py`.
+Versão Normal: copia para a raiz da memória da calculadora os ficheiros de `installer/payload/<app>/` (gerados por `python installer/build.py --sem-exe`): o `.g3a` e todos os `.py`.
 
 ## Como funciona
 
 As apps são programas em MicroPython que correm no [PythonExtra](https://git.planet-casio.com/Lephenixnoir/PythonExtra) (pe-0.4.0-beta). Cada ícone é uma cópia do `PythonExtra.g3a` com:
 
 - outro nome e outro ícone (`apps/*/icon/patch_g3a.py`, só muda o cabeçalho);
-- **arranque direto** do script da app (`apps/*/icon/patch_autorun.py`): uma pequena rotina (~110 bytes) faz o PythonExtra abrir logo o script, como se o tivesses escolhido no explorador de ficheiros, e fecha o PythonExtra quando sais da app (EXIT), voltando ao menu da calculadora.
+- **arranque direto** do script da app (`apps/*/icon/patch_autorun.py`): uma pequena rotina (~110 bytes) faz o PythonExtra abrir logo o script, como se o tivesses escolhido no explorador de ficheiros, e, quando sais da app (EXIT), volta ao menu da calculadora como a tecla MENU (`gint_osmenu`), sem fechar o add-in; ao abrir o ícone outra vez, a app recomeça. (Fechar o add-in fazia o sistema da Casio falhar a primeira reabertura.)
 
-A versão de texto é gerada pelo `installer/build.py` a partir dos mesmos ficheiros: os módulos são copiados com o prefixo `t` (`tmm7.py`...), o módulo `gint` é trocado por `installer/texto/tgint.py` (sem desenhos) e os menus, páginas e formulários passam a ser os de `installer/texto/texto.py` (com `input()` e `print()`).
+A versão LITE é gerada pelo `installer/build.py` a partir dos mesmos ficheiros: os módulos são copiados com o prefixo `l` (`lmm7.py`...), o módulo `gint` é trocado por `installer/lite/lgint.py` (sem desenhos) e os menus, páginas e formulários passam a ser os de `installer/lite/lite.py` (com `input()` e `print()`).
 
 `installer/sh4dis.py` é um pequeno desassemblador SH-4 usado para estudar o binário.
 
@@ -88,7 +88,7 @@ third_party/          PythonExtra.g3a original
 
 - Testes de uma app: `cd apps/<app> && python pxtest.py` (precisa de `pip install pillow`).
 - Recompilar uma app para a calculadora: `python pxbuild.py` (gera `pxdist/`).
-- Testes do instalador e da versão de texto: `python installer/build.py --sem-exe && python installer/test_instalar.py && python installer/test_texto.py`.
+- Testes do instalador e da versão LITE: `python installer/build.py --sem-exe && python installer/test_instalar.py && python installer/test_lite.py`.
 - Gerar o instalador: `pip install pyinstaller pillow && python installer/build.py` (gera `dist/`). Num Mac gera a app para Mac.
 
 ## Licenças
