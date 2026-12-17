@@ -38,7 +38,7 @@ class TestInstalar(unittest.TestCase):
         sel = self.apps[1:]  # Mec Aplicada + Materiais
         antes = I.espaco_necessario(sel, self.raiz)
         self.assertGreater(antes, 0)
-        n = I.instalar(sel, self.raiz)
+        n, _ = I.instalar(sel, self.raiz)
         for a in sel:
             for f, src in a["caminhos"].items():
                 dst = os.path.join(self.raiz, f)
@@ -102,6 +102,34 @@ class TestInstalar(unittest.TestCase):
         I.instalar(self.lite, self.raiz)
         for a in self.lite:
             self.assertEqual(I.estado_app(a, self.raiz)[0], "instalada")
+
+    def test_apaga_versao_anterior(self):
+        todas = self.apps + self.lite
+        mm, ma = self.lite[2], self.lite[1]
+        # simula a versao de texto (v1.1) de MM e de MA na calculadora, e um ficheiro do utilizador
+        for a in (mm, ma):
+            for f in a["antigos"]:
+                open(os.path.join(self.raiz, f), "w").write("velho")
+        open(os.path.join(self.raiz, "teste.py"), "w").write("meu")
+        open(os.path.join(self.raiz, "._MMtexto.py"), "w").write("mac")
+        self.assertIn("MMtexto.py", mm["antigos"])
+        self.assertIn("tmal.py", mm["antigos"])
+        # instalar so MM: apaga a versao antiga de MM, mas tmal.py fica (o MAtexto antigo precisa dele)
+        n, apagados = I.instalar([mm], self.raiz, todas=todas)
+        fs = os.listdir(self.raiz)
+        self.assertNotIn("MMtexto.py", fs)
+        self.assertNotIn("tmm7.py", fs)
+        self.assertNotIn("._MMtexto.py", fs)
+        self.assertIn("tmal.py", fs)
+        self.assertIn("MAtexto.py", fs)
+        self.assertIn("teste.py", fs)
+        self.assertGreater(apagados, 5)
+        # instalar MA (versao normal): ja nada antigo fica
+        I.instalar([self.apps[1]], self.raiz, todas=todas)
+        fs = os.listdir(self.raiz)
+        self.assertFalse([f for f in fs if f.endswith("texto.py") or f in ("tmal.py", "tgint.py")])
+        self.assertEqual(I.antigos_presentes(todas, self.raiz, todas), [])
+        self.assertIn("teste.py", fs)
 
 if __name__ == "__main__":
     unittest.main()

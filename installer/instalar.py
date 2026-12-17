@@ -75,10 +75,51 @@ def ficheiros_a_copiar(apps):
     return list(out.values())
 
 
-def espaco_necessario(apps, raiz):
-    """Bytes que faltam ocupar: ficheiros novos menos os que vao ser substituidos."""
+def antigos_presentes(apps, raiz, todas=None):
+    """Ficheiros de versoes anteriores das apps escolhidas que estao na calculadora (para apagar).
+    Um ficheiro antigo partilhado (ex.: tmal.py) fica se a versao antiga de outra app nao
+    escolhida ainda estiver instalada e precisar dele."""
+    if not raiz:
+        return []
+    ex = na_calculadora(raiz)
+    sel = {a["titulo"] for a in apps}
+    apagar = {}
+    for a in apps:
+        for f in a.get("antigos", []):
+            if f.lower() in ex:
+                apagar[f.lower()] = ex[f.lower()]
+    if todas is None:
+        try:
+            todas = carregar_apps()
+        except OSError:
+            todas = []
+    for a in todas:
+        ant = a.get("antigos", [])
+        if a["titulo"] not in sel and ant and ant[0].lower() in ex:
+            for f in ant:
+                apagar.pop(f.lower(), None)
+    return sorted(apagar.values())
+
+
+def apagar_antigos(apps, raiz, todas=None):
+    n = 0
+    for p in antigos_presentes(apps, raiz, todas):
+        for q in (p, os.path.join(os.path.dirname(p), "._" + os.path.basename(p))):
+            if os.path.isfile(q):
+                os.remove(q)
+                n += q == p
+    return n
+
+
+def espaco_necessario(apps, raiz, todas=None):
+    """Bytes que faltam ocupar: ficheiros novos menos os que vao ser substituidos ou apagados."""
     total = 0
     existentes = {n.lower(): n for n in os.listdir(raiz)} if raiz else {}
+    for p in antigos_presentes(apps, raiz, todas):
+        try:
+            total -= ocupado(os.path.getsize(p))
+        except OSError:
+            pass
     for f, src in ficheiros_a_copiar(apps):
         total += ocupado(os.path.getsize(src))
         if f.lower() in existentes:
@@ -166,6 +207,9 @@ def relatorio(apps, raiz):
             linhas.append("   faltam: " + ", ".join(faltam))
         if dif and e != "nao instalada":
             linhas.append("   diferentes: " + ", ".join(dif))
+    ant = antigos_presentes(apps, raiz)
+    if ant:
+        linhas.append("\nFicheiros de versoes anteriores (apagados ao instalar): %d" % len(ant))
     return "\n".join(linhas)
 
 
@@ -180,7 +224,9 @@ def verificar(apps, raiz):
     return maus
 
 
-def instalar(apps, raiz, progresso=None):
+def instalar(apps, raiz, progresso=None, todas=None):
+    """Apaga as versoes anteriores destas apps e copia os ficheiros. Devolve (copiados, apagados)."""
+    apagados = apagar_antigos(apps, raiz, todas)
     fs = ficheiros_a_copiar(apps)
     ex = na_calculadora(raiz)
     for i, (f, src) in enumerate(fs):
@@ -201,7 +247,7 @@ def instalar(apps, raiz, progresso=None):
     if maus:
         raise IOError("estes ficheiros nao ficaram bem na calculadora: " + ", ".join(maus) +
                       ". Volta a instalar.")
-    return len(fs)
+    return len(fs), apagados
 
 
 # --- janela -------------------------------------------------------------------------------
@@ -283,7 +329,13 @@ def janela():
         for t, ev in zip(titulos, estados):
             ev.set("na calculadora: " + texto_estado(*estado_app(app_de(t), r)))
         livre = shutil.disk_usage(r).free
-        prec = espaco_necessario(sel, r)
+        prec = espaco_necessario(sel, r, apps)
+        ant = antigos_presentes(sel, r, apps)
+        if ant:
+            estado.set("Calculadora encontrada em %s\nHa %d ficheiros de uma versao anterior destas apps: "
+                       "vao ser apagados ao instalar." % (r, len(ant)))
+        elif "versao anterior" in estado.get():
+            estado.set("Calculadora encontrada em %s" % r)
         info.set("Espaco livre: %s   Necessario: %s" % (kb(livre), kb(prec)))
         bi.state(["!disabled"] if sel else ["disabled"])
 
@@ -321,7 +373,7 @@ def janela():
             procurar()
             return
         livre = shutil.disk_usage(r).free
-        prec = espaco_necessario(sel, r)
+        prec = espaco_necessario(sel, r, apps)
         if prec + MARGEM > livre:
             messagebox.showerror(
                 "Sem espaco",
@@ -340,13 +392,15 @@ def janela():
             w.update()
 
         try:
-            instalar(sel, r, prog)
+            _, apagados = instalar(sel, r, prog, apps)
         except Exception as e:  # noqa: BLE001
             messagebox.showerror("Erro", "A instalacao falhou: %s" % e)
             bp.state(["!disabled"])
             atualizar()
             return
         nomes = ", ".join('"%s"' % a["menu"] for a in sel)
+        if apagados:
+            nomes += " (apagados %d ficheiros da versao anterior)" % apagados
         if tipo.get() == "lite":
             depois = ("Para abrir: no menu da calculadora abre a app Python, escolhe o ficheiro "
                       "(%s) e carrega em Run. Escreve o numero da opcao e EXE; 0 volta atras."

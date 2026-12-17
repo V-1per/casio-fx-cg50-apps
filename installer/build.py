@@ -140,6 +140,17 @@ def gerar_lite(pasta, titulo, script, dst):
     return nome + ".py", ficheiros
 
 
+def antigos_de(ft, lanc):
+    """Ficheiros de versoes anteriores desta app que o instalador apaga da calculadora.
+    v1.1: a versao LITE chamava-se "de texto" (CEtexto.py, tc01.py, tgint.py...).
+    O primeiro da lista e o lancador: diz se essa versao antiga ainda esta instalada."""
+    old = [lanc[:-len("lite.py")] + "texto.py"]
+    old += ["t" + f[1:] for f in ft if f != lanc]
+    for f in old:
+        assert f not in ft
+    return old
+
+
 def gerar_payload():
     if os.path.isdir(PAYLOAD):
         shutil.rmtree(PAYLOAD)
@@ -166,15 +177,16 @@ def gerar_payload():
                 open(os.path.join(dst, f), "wb").write(dados)
                 ficheiros.append(f)
         assert script in ficheiros, script
-        manifesto.append({"pasta": pasta, "titulo": titulo, "menu": menu, "tipo": "icone",
-                          "ficheiros": ficheiros})
-        print("%-22s %3d ficheiros  %7d bytes" % (titulo, len(ficheiros),
-              sum(os.path.getsize(os.path.join(dst, f)) for f in ficheiros)))
         dt = dst + "-lite"
         os.makedirs(dt)
         lanc, ft = gerar_lite(pasta, titulo, script, dt)
+        antigos = antigos_de(ft, lanc)
+        manifesto.append({"pasta": pasta, "titulo": titulo, "menu": menu, "tipo": "icone",
+                          "ficheiros": ficheiros, "antigos": antigos})
+        print("%-22s %3d ficheiros  %7d bytes" % (titulo, len(ficheiros),
+              sum(os.path.getsize(os.path.join(dst, f)) for f in ficheiros)))
         manifesto.append({"pasta": pasta + "-lite", "titulo": titulo, "menu": lanc[:-3], "tipo": "lite",
-                          "ficheiros": ft})
+                          "ficheiros": ft, "antigos": antigos})
         print("%-22s %3d ficheiros  %7d bytes  (LITE)" % (titulo, len(ft),
               sum(os.path.getsize(os.path.join(dt, f)) for f in ft)))
     # ficheiros com o mesmo nome em apps diferentes tem de ser iguais (ex.: mal.py)
