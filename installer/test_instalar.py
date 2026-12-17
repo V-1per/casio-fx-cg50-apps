@@ -12,9 +12,7 @@ import instalar as I  # noqa: E402
 
 class TestInstalar(unittest.TestCase):
     def setUp(self):
-        todas = I.carregar_apps()
-        self.apps = [a for a in todas if a["tipo"] == "icone"]
-        self.lite = [a for a in todas if a["tipo"] == "lite"]
+        self.apps = I.carregar_apps()
         self.raiz = tempfile.mkdtemp()
         os.mkdir(os.path.join(self.raiz, "@MainMem"))
 
@@ -89,57 +87,51 @@ class TestInstalar(unittest.TestCase):
         os.rename(os.path.join(self.raiz, "x.tmp"), os.path.join(self.raiz, "MM.PY"))
         self.assertEqual(I.estado_app(mm, self.raiz)[0], "instalada")
 
-    def test_versao_lite(self):
-        self.assertEqual([a["menu"] for a in self.lite], ["Circuito/INICIO", "MecAplic/INICIO", "MatMetal/INICIO"])
-        for a in self.lite:
-            self.assertFalse(any(f.endswith(".g3a") for f in a["ficheiros"]))
-            for f in a["ficheiros"]:
-                for parte in f[:-3].split("/"):
-                    self.assertLessEqual(len(parte), 8, f)   # nomes curtos para o Python da Casio
-            pasta = a["menu"].split("/")[0]
-            self.assertEqual(sorted({f.split("/")[1] for f in a["ficheiros"]}), ["INICIO.py", "sources"])
-            self.assertTrue(all(f.startswith(pasta + "/") for f in a["ficheiros"]))
-        # as duas versoes podem estar na mesma calculadora sem ficheiros em comum
-        ic = {f.lower() for f, _ in I.ficheiros_a_copiar(self.apps)}
-        tx = {f.lower() for f, _ in I.ficheiros_a_copiar(self.lite)}
-        self.assertEqual(ic & tx, set())
-        I.instalar(self.lite, self.raiz)
-        for a in self.lite:
-            self.assertEqual(I.estado_app(a, self.raiz)[0], "instalada")
-
     def test_apaga_versao_anterior(self):
-        todas = self.apps + self.lite
-        mm, ma = self.lite[2], self.lite[1]
+        todas = self.apps
+        mm, ma = self.apps[2], self.apps[1]
         # simula a versao de texto (v1.1) de MM e de MA na calculadora, e um ficheiro do utilizador
         for a in (mm, ma):
             for f in a["antigos"][0]:
                 open(os.path.join(self.raiz, f), "w").write("velho")
-        for f in mm["antigos"][1]:      # e a LITE de teste na raiz (CElite.py, lmm7.py...)
+        for f in mm["antigos"][1]:      # a LITE de teste na raiz (MMlite.py, lmm7.py...)
             open(os.path.join(self.raiz, f), "w").write("velho")
+        for f in mm["antigos"][2] + ma["antigos"][2]:   # a LITE em pastas da v1.2
+            p = os.path.join(self.raiz, *f.split("/"))
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            open(p, "w").write("velho")
+        open(os.path.join(self.raiz, "MatMetal", "sources", "._mm7.py"), "w").write("mac")
+        open(os.path.join(self.raiz, "MecAplic", "meu.py"), "w").write("meu")
         open(os.path.join(self.raiz, "teste.py"), "w").write("meu")
         open(os.path.join(self.raiz, "._MMtexto.py"), "w").write("mac")
         self.assertIn("MMtexto.py", mm["antigos"][0])
         self.assertIn("tmal.py", mm["antigos"][0])
         self.assertIn("lmm7.py", mm["antigos"][1])
-        # instalar so MM: apaga a versao antiga de MM, mas tmal.py fica (o MAtexto antigo precisa dele)
+        self.assertIn("MatMetal/sources/mm7.py", mm["antigos"][2])
+        self.assertEqual(mm["antigos"][2][0], "MatMetal/INICIO.py")
+        # instalar so MM: apaga as versoes antigas de MM, mas tmal.py fica (o MAtexto antigo precisa dele)
         n, apagados = I.instalar([mm], self.raiz, todas=todas)
         fs = os.listdir(self.raiz)
         self.assertNotIn("MMtexto.py", fs)
         self.assertNotIn("tmm7.py", fs)
         self.assertNotIn("lmm7.py", fs)
         self.assertNotIn("MMlite.py", fs)
-        self.assertTrue(os.path.isfile(os.path.join(self.raiz, "MatMetal", "sources", "mm7.py")))
+        self.assertNotIn("MatMetal", fs)          # pasta da LITE apagada (ficou vazia)
+        self.assertIn("MecAplic", fs)             # a de MA fica: MA nao foi instalada
         self.assertNotIn("._MMtexto.py", fs)
         self.assertIn("tmal.py", fs)
         self.assertIn("MAtexto.py", fs)
         self.assertIn("teste.py", fs)
         self.assertGreater(apagados, 5)
-        # instalar MA (versao normal): ja nada antigo fica
-        I.instalar([self.apps[1]], self.raiz, todas=todas)
+        # instalar MA: ja nada antigo fica, mas o ficheiro do utilizador na pasta MecAplic fica
+        I.instalar([ma], self.raiz, todas=todas)
         fs = os.listdir(self.raiz)
         self.assertFalse([f for f in fs if f.endswith("texto.py") or f in ("tmal.py", "tgint.py")])
         self.assertEqual(I.antigos_presentes(todas, self.raiz, todas), [])
+        self.assertEqual(os.listdir(os.path.join(self.raiz, "MecAplic")), ["meu.py"])
         self.assertIn("teste.py", fs)
+        for a in self.apps[1:]:
+            self.assertEqual(I.estado_app(a, self.raiz)[0], "instalada")
 
 if __name__ == "__main__":
     unittest.main()
