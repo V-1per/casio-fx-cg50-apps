@@ -3,6 +3,7 @@
 #   python installer/build.py --sem-exe && python installer/test_lite.py
 import builtins
 import glob
+import importlib
 import os
 import sys
 
@@ -63,17 +64,24 @@ def correr(u, f):
         raise
 
 
-def testar_app(pasta):
+def testar_app(base):
+    """base: payload/<app>-lite; la dentro ha uma pasta <PASTA> com INICIO.py e sources/."""
     erros = []
-    sys.path.insert(0, pasta)
-    motor = __import__("lcel" if os.path.exists(os.path.join(pasta, "lcel.py")) else "lmal")
+    pasta = glob.glob(os.path.join(base, "*", "INICIO.py"))[0][:-len("INICIO.py") - 1]
+    src = os.path.join(pasta, "sources")
+    for f in os.listdir(pasta):
+        if f not in ("INICIO.py", "sources"):
+            erros.append("ficheiro a mais na pasta da app: " + f)
+    importlib.invalidate_caches()
+    sys.path.insert(0, pasta)      # como na calculadora: corre-se a partir da pasta da app
+    motor = importlib.import_module("sources.cel" if os.path.exists(os.path.join(src, "cel.py")) else "sources.mal")
     u = Utilizador(motor.W)
     builtins_input, builtins_print = builtins.input, builtins.print
     builtins.input, builtins.print = u.input, u.print
     try:
-        mods = sorted(os.path.basename(f)[:-3] for f in glob.glob(os.path.join(pasta, "l*.py")))
+        mods = sorted("sources." + os.path.basename(f)[:-3] for f in glob.glob(os.path.join(src, "*.py")))
         for nome in mods:
-            m = __import__(nome)
+            m = importlib.import_module(nome)
             teo, pr, calc = getattr(m, "TEORIA", []), getattr(m, "PR", []), getattr(m, "CALC", [])
             try:
                 if teo:
@@ -93,7 +101,7 @@ def testar_app(pasta):
             except Exception as e:  # noqa: BLE001
                 erros.append("%s: %s: %s" % (nome, type(e).__name__, e))
         # o lancador: abre cada capitulo e volta
-        lanc = [f for f in os.listdir(pasta) if f.endswith("lite.py")][0]
+        lanc = "INICIO.py"
         u.menus = [str(i + 1) for i in range(20)]
         try:
             exec(compile(open(os.path.join(pasta, lanc)).read(), lanc, "exec"), {"__name__": "__main__"})
@@ -105,8 +113,7 @@ def testar_app(pasta):
         builtins.input, builtins.print = builtins_input, builtins_print
         sys.path.remove(pasta)
         for k in list(sys.modules):
-            f = getattr(sys.modules[k], "__file__", "") or ""
-            if f.startswith(pasta):
+            if k == "sources" or k.startswith("sources."):
                 del sys.modules[k]
     erros += ["linha larga: %r" % s for s in u.largas[:5]]
     return erros, u.n, len(u.linhas)

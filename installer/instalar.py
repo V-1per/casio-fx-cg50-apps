@@ -85,19 +85,22 @@ def antigos_presentes(apps, raiz, todas=None):
     sel = {a["titulo"] for a in apps}
     apagar = {}
     for a in apps:
-        for f in a.get("antigos", []):
-            if f.lower() in ex:
-                apagar[f.lower()] = ex[f.lower()]
+        for grupo in a.get("antigos", []):
+            for f in grupo:
+                if f.lower() in ex:
+                    apagar[f.lower()] = ex[f.lower()]
     if todas is None:
         try:
             todas = carregar_apps()
         except OSError:
             todas = []
     for a in todas:
-        ant = a.get("antigos", [])
-        if a["titulo"] not in sel and ant and ant[0].lower() in ex:
-            for f in ant:
-                apagar.pop(f.lower(), None)
+        if a["titulo"] in sel:
+            continue
+        for grupo in a.get("antigos", []):
+            if grupo and grupo[0].lower() in ex:
+                for f in grupo:
+                    apagar.pop(f.lower(), None)
     return sorted(apagar.values())
 
 
@@ -114,7 +117,7 @@ def apagar_antigos(apps, raiz, todas=None):
 def espaco_necessario(apps, raiz, todas=None):
     """Bytes que faltam ocupar: ficheiros novos menos os que vao ser substituidos ou apagados."""
     total = 0
-    existentes = {n.lower(): n for n in os.listdir(raiz)} if raiz else {}
+    ex = na_calculadora(raiz) if raiz else {}
     for p in antigos_presentes(apps, raiz, todas):
         try:
             total -= ocupado(os.path.getsize(p))
@@ -122,9 +125,10 @@ def espaco_necessario(apps, raiz, todas=None):
             pass
     for f, src in ficheiros_a_copiar(apps):
         total += ocupado(os.path.getsize(src))
-        if f.lower() in existentes:
+        dst = onde(raiz, ex, f) if raiz else None
+        if dst:
             try:
-                total -= ocupado(os.path.getsize(os.path.join(raiz, existentes[f.lower()])))
+                total -= ocupado(os.path.getsize(dst))
             except OSError:
                 pass
     return max(total, 0)
@@ -139,7 +143,8 @@ def limpar_appledouble(raiz, nomes):
     Na calculadora so gastam espaco e aparecem nas listas: apaga os dos nossos ficheiros."""
     n = 0
     for f in nomes:
-        p = os.path.join(raiz, "._" + f)
+        d, b = os.path.split(f)
+        p = os.path.join(raiz, d, "._" + b)
         if os.path.isfile(p):
             try:
                 os.remove(p)
@@ -158,6 +163,14 @@ def na_calculadora(raiz):
         return {}
 
 
+def onde(raiz, ex, f):
+    """Caminho do ficheiro f (relativo, com "/" se estiver numa pasta) na calculadora, ou None."""
+    if "/" not in f:
+        return ex.get(f.lower())
+    p = os.path.join(raiz, *f.split("/"))
+    return p if os.path.isfile(p) else None
+
+
 def igual(src, dst):
     try:
         if os.path.getsize(src) != os.path.getsize(dst):
@@ -174,7 +187,7 @@ def estado_app(app, raiz):
     ex = na_calculadora(raiz)
     faltam, diferentes = [], []
     for f, src in app["caminhos"].items():
-        dst = ex.get(f.lower())
+        dst = onde(raiz, ex, f)
         if dst is None:
             faltam.append(f)
         elif not igual(src, dst):
@@ -218,7 +231,7 @@ def verificar(apps, raiz):
     ex = na_calculadora(raiz)
     maus = []
     for f, src in ficheiros_a_copiar(apps):
-        dst = ex.get(f.lower())
+        dst = onde(raiz, ex, f)
         if dst is None or not igual(src, dst):
             maus.append(f)
     return maus
@@ -230,7 +243,9 @@ def instalar(apps, raiz, progresso=None, todas=None):
     fs = ficheiros_a_copiar(apps)
     ex = na_calculadora(raiz)
     for i, (f, src) in enumerate(fs):
-        dst = ex.get(f.lower(), os.path.join(raiz, f))
+        dst = onde(raiz, ex, f) or os.path.join(raiz, *f.split("/"))
+        if not os.path.isdir(os.path.dirname(dst)):
+            os.makedirs(os.path.dirname(dst))
         with open(src, "rb") as a, open(dst, "wb") as b:   # so os dados, sem atributos
             b.write(a.read())
             b.flush()
@@ -316,8 +331,8 @@ def janela():
         for t, tv in zip(titulos, nomes_cb):
             a = app_de(t)
             tam = sum(ocupado(os.path.getsize(p)) for p in a["caminhos"].values())
-            onde = "icone \"%s\"" % a["menu"] if a.get("tipo", "icone") == "icone" else "Python: %s.py" % a["menu"]
-            tv.set("%s  (%s, %s)" % (t, onde, kb(tam)))
+            sitio = "icone \"%s\"" % a["menu"] if a.get("tipo", "icone") == "icone" else "Python: pasta %s" % a["menu"].split("/")[0]
+            tv.set("%s  (%s, %s)" % (t, sitio, kb(tam)))
         if not r:
             info.set("")
             bi.state(["disabled"])
@@ -402,9 +417,9 @@ def janela():
         if apagados:
             nomes += " (apagados %d ficheiros da versao anterior)" % apagados
         if tipo.get() == "lite":
-            depois = ("Para abrir: no menu da calculadora abre a app Python, escolhe o ficheiro "
-                      "(%s) e carrega em Run. Escreve o numero da opcao e EXE; 0 volta atras."
-                      % ", ".join(a["menu"] + ".py" for a in sel))
+            depois = ("Para abrir: no menu da calculadora abre a app Python, entra na pasta da app "
+                      "(%s), escolhe INICIO.py e carrega em Run. Escreve o numero da opcao e EXE; "
+                      "0 volta atras." % ", ".join(a["menu"].split("/")[0] for a in sel))
         else:
             depois = "Depois as apps aparecem no menu principal da calculadora."
         estado.set("Instalado e verificado: todos os ficheiros estao iguais aos originais.")

@@ -31,7 +31,7 @@ O instalador pergunta qual queres. As duas podem estar instaladas ao mesmo tempo
 
 Corre na app **Python** que já vem na calculadora, por isso funciona em qualquer OS. Tem a mesma teoria, os mesmos problemas resolvidos e as mesmas calculadoras com passos, com as mesmas contas. O que muda:
 
-- abre-se na app **Python**: escolhe `CElite.py`, `MAlite.py` ou `MMlite.py` e carrega em **Run**;
+- abre-se na app **Python**: entra na pasta da app (`Circuito`, `MecAplic` ou `MatMetal`), escolhe `INICIO.py` e carrega em **Run**; os outros ficheiros estão na subpasta `sources`;
 - escolhe-se escrevendo o número da opção e **EXE** (0 volta atrás); o texto pára a cada ecrã cheio (EXE continua);
 - nas calculadoras, cada valor é pedido um a um; EXE mantém o valor entre `[ ]`, `x` apaga (fica incógnita);
 - não tem desenhos nem o simulador de circuitos (precisam das setas).
@@ -60,7 +60,7 @@ Também funciona com Python 3: `python3 installer/build.py --sem-exe` e depois `
 
 ## Instalar à mão
 
-Versão LITE: descarrega `Apps-fxCG50-LITE.zip` da página [Releases](../../releases), descompacta e copia todos os `.py` de dentro para a raiz da memória da calculadora (sem pastas). Funciona em qualquer computador.
+Versão LITE: descarrega `Apps-fxCG50-LITE.zip` da página [Releases](../../releases), descompacta e copia as pastas `Circuito`, `MecAplic` e `MatMetal` (com o que têm dentro) para a raiz da memória da calculadora. Funciona em qualquer computador.
 
 Versão Normal: copia para a raiz da memória da calculadora os ficheiros de `installer/payload/<app>/` (gerados por `python installer/build.py --sem-exe`): o `.g3a` e todos os `.py`.
 
@@ -71,7 +71,7 @@ As apps são programas em MicroPython que correm no [PythonExtra](https://git.pl
 - outro nome e outro ícone (`apps/*/icon/patch_g3a.py`, só muda o cabeçalho);
 - **arranque direto** do script da app (`apps/*/icon/patch_autorun.py`): uma pequena rotina (~110 bytes) faz o PythonExtra abrir logo o script, como se o tivesses escolhido no explorador de ficheiros, e, quando sais da app (EXIT), volta ao menu da calculadora como a tecla MENU (`gint_osmenu`), sem fechar o add-in; ao abrir o ícone outra vez, a app recomeça. (Fechar o add-in fazia o sistema da Casio falhar a primeira reabertura.)
 
-A versão LITE é gerada pelo `installer/build.py` a partir dos mesmos ficheiros: os módulos são copiados com o prefixo `l` (`lmm7.py`...), o módulo `gint` é trocado por `installer/lite/lgint.py` (sem desenhos) e os menus, páginas e formulários passam a ser os de `installer/lite/lite.py` (com `input()` e `print()`).
+A versão LITE é gerada pelo `installer/build.py` a partir dos mesmos ficheiros: cada app fica numa pasta (`MatMetal/INICIO.py` e `MatMetal/sources/*.py`; o Python da Casio só encontra ficheiros de uma subpasta com `import sources.x`, por isso os imports são reescritos), o módulo `gint` é trocado por `installer/lite/lgint.py` (sem desenhos) e os menus, páginas e formulários passam a ser os de `installer/lite/lite.py` (com `input()` e `print()`).
 
 `installer/sh4dis.py` é um pequeno desassemblador SH-4 usado para estudar o binário.
 

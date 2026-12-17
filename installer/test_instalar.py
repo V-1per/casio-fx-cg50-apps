@@ -90,11 +90,15 @@ class TestInstalar(unittest.TestCase):
         self.assertEqual(I.estado_app(mm, self.raiz)[0], "instalada")
 
     def test_versao_lite(self):
-        self.assertEqual([a["menu"] for a in self.lite], ["CElite", "MAlite", "MMlite"])
+        self.assertEqual([a["menu"] for a in self.lite], ["Circuito/INICIO", "MecAplic/INICIO", "MatMetal/INICIO"])
         for a in self.lite:
             self.assertFalse(any(f.endswith(".g3a") for f in a["ficheiros"]))
             for f in a["ficheiros"]:
-                self.assertLessEqual(len(f) - 3, 8, f)   # nomes curtos para o Python da Casio
+                for parte in f[:-3].split("/"):
+                    self.assertLessEqual(len(parte), 8, f)   # nomes curtos para o Python da Casio
+            pasta = a["menu"].split("/")[0]
+            self.assertEqual(sorted({f.split("/")[1] for f in a["ficheiros"]}), ["INICIO.py", "sources"])
+            self.assertTrue(all(f.startswith(pasta + "/") for f in a["ficheiros"]))
         # as duas versoes podem estar na mesma calculadora sem ficheiros em comum
         ic = {f.lower() for f, _ in I.ficheiros_a_copiar(self.apps)}
         tx = {f.lower() for f, _ in I.ficheiros_a_copiar(self.lite)}
@@ -108,17 +112,23 @@ class TestInstalar(unittest.TestCase):
         mm, ma = self.lite[2], self.lite[1]
         # simula a versao de texto (v1.1) de MM e de MA na calculadora, e um ficheiro do utilizador
         for a in (mm, ma):
-            for f in a["antigos"]:
+            for f in a["antigos"][0]:
                 open(os.path.join(self.raiz, f), "w").write("velho")
+        for f in mm["antigos"][1]:      # e a LITE de teste na raiz (CElite.py, lmm7.py...)
+            open(os.path.join(self.raiz, f), "w").write("velho")
         open(os.path.join(self.raiz, "teste.py"), "w").write("meu")
         open(os.path.join(self.raiz, "._MMtexto.py"), "w").write("mac")
-        self.assertIn("MMtexto.py", mm["antigos"])
-        self.assertIn("tmal.py", mm["antigos"])
+        self.assertIn("MMtexto.py", mm["antigos"][0])
+        self.assertIn("tmal.py", mm["antigos"][0])
+        self.assertIn("lmm7.py", mm["antigos"][1])
         # instalar so MM: apaga a versao antiga de MM, mas tmal.py fica (o MAtexto antigo precisa dele)
         n, apagados = I.instalar([mm], self.raiz, todas=todas)
         fs = os.listdir(self.raiz)
         self.assertNotIn("MMtexto.py", fs)
         self.assertNotIn("tmm7.py", fs)
+        self.assertNotIn("lmm7.py", fs)
+        self.assertNotIn("MMlite.py", fs)
+        self.assertTrue(os.path.isfile(os.path.join(self.raiz, "MatMetal", "sources", "mm7.py")))
         self.assertNotIn("._MMtexto.py", fs)
         self.assertIn("tmal.py", fs)
         self.assertIn("MAtexto.py", fs)

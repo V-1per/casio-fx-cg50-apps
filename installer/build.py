@@ -34,30 +34,43 @@ def matform(tit, n, xs="I", un="A", bn="V", ex=None):
             campos.append((("b%d (%s)" % (i + 1, bn)) if j == n else ("a%d%d (%s%d)" % (i + 1, j + 1, xs, j + 1)), "", ""))
     form(tit, campos, lambda v: msolve(v, n, xs, un), ex=ex, txt=tuple(range(len(campos))))
 """
-LANCADOR = """# %(nome)s: %(titulo)s, versao LITE (texto, no Python da Casio, funciona em qualquer OS).
-# Escolhe-se escrevendo o numero e EXE; 0 volta atras.
-from %(motor)s import menu
+LANCADOR = """# INICIO: %(titulo)s, versao LITE (texto, no Python da Casio, funciona em qualquer OS).
+# Os outros ficheiros estao na pasta sources/. Escolhe-se escrevendo o numero e EXE; 0 volta atras.
+try:
+    from sources.%(motor)s import menu
+    ok = True
+except Exception as e:
+    print("Erro ao abrir: " + repr(e))
+    input("EXE ")
+    ok = False
 
 ITENS = %(itens)r
 
 
 def abrir(nome):
-    import gc
+    try:
+        import gc
+    except Exception:
+        gc = None
     try:
         import sys
         antes = set(sys.modules)
     except Exception:
         sys = None
     try:
-        __import__(nome).main()
+        m = __import__("sources." + nome, None, None, ["main"])
+        if not hasattr(m, "main"):
+            m = getattr(m, nome)
+        m.main()
     except Exception as e:
         print("Erro: " + repr(e))
         input("EXE=continuar ")
     if sys:
         for k in list(sys.modules):
-            if k not in antes and k != "%(motor)s":
+            if k not in antes and k not in ("sources", "sources.%(motor)s", "sources.gint"):
                 del sys.modules[k]
-    gc.collect()
+    if gc:
+        gc.collect()
 
 
 def main():
@@ -71,7 +84,8 @@ def main():
         abrir(ITENS[k][1])
 
 
-main()
+if ok:
+    main()
 """
 
 # pasta, nome no menu da calculadora (max 16), nome interno (max 11, comeca por @), g3a, script
@@ -80,6 +94,9 @@ APPS = [
     ("mecanica-aplicada", "Mecanica Aplicada", "Mec Aplicada", "@MECAPLIC", "MecApl.g3a", "MA.py"),
     ("materiais-metalicos", "Materiais Metalicos", "Materiais Met", "@MATMETAL", "MatMetal.g3a", "MM.py"),
 ]
+# Versao LITE: pasta de cada app na calculadora (max 8 letras: nomes compridos aparecem cortados)
+PASTA_LITE = {"circuitos-eletronicos": "Circuito", "mecanica-aplicada": "MecAplic",
+              "materiais-metalicos": "MatMetal"}
 
 
 def carregar(caminho, nome):
@@ -90,14 +107,15 @@ def carregar(caminho, nome):
 
 
 def renomear_imports(src, mods):
-    """from X import ... -> from lX import ... ; import X -> import lX as X (so modulos da app)."""
+    """from X import ... -> from sources.X import ... ; import X -> import sources.X as X.
+    (O Python da Casio so encontra ficheiros de uma subpasta assim: sources.X.)"""
     def f1(m):
-        return m.group(1) + "from l" + m.group(2) + " import" if m.group(2) in mods else m.group(0)
+        return m.group(1) + "from sources." + m.group(2) + " import" if m.group(2) in mods else m.group(0)
 
     def f2(m):
         if m.group(2) not in mods:
             return m.group(0)
-        return "%simport l%s as %s" % (m.group(1), m.group(2), (m.group(3) or m.group(2)))
+        return "%simport sources.%s as %s" % (m.group(1), m.group(2), (m.group(3) or m.group(2)))
     # os ficheiros de pxdist juntam instrucoes com ";" na mesma linha
     src = re.sub(r"(?m)(^[ \t]*|;[ \t]*)from (\w+) import", f1, src)
     return re.sub(r"(?m)(^[ \t]*|;[ \t]*)import (\w+)(?: as (\w+))?(?=[ \t]*(?:;|$))", f2, src)
@@ -111,7 +129,8 @@ def itens_do_lancador(src):
 
 
 def gerar_lite(pasta, titulo, script, dst):
-    """Gera em dst a versao LITE da app (prefixo "l" nos modulos). Devolve (nome do lancador, ficheiros)."""
+    """Gera em dst a versao LITE da app: <PASTA>/INICIO.py e <PASTA>/sources/*.py.
+    Devolve (caminho do INICIO, ficheiros com caminho relativo, modulos)."""
     pxd = os.path.join(RAIZ, "apps", pasta, "pxdist")
     srcs = {f[:-3]: open(os.path.join(pxd, f), encoding="ascii").read().replace("\r\n", "\n")
             for f in os.listdir(pxd) if f.endswith(".py")}
@@ -119,36 +138,37 @@ def gerar_lite(pasta, titulo, script, dst):
     mods = (set(srcs) - SO_ICONE - {lanc}) | {"gint"}
     motor = [m for m in MOTOR if m in srcs][0]
     texto = open(os.path.join(LITE, "lite.py"), encoding="ascii").read()
-    out = {"lgint": open(os.path.join(LITE, "lgint.py"), encoding="ascii").read()}
+    out = {"sources/gint": open(os.path.join(LITE, "lgint.py"), encoding="ascii").read()}
     for m in sorted(mods - {"gint"}):
         s = renomear_imports(srcs[m], mods)
         if m == motor:
             s = s + "\n\n" + texto
         if "def matform(" in s:
             s = s + MATFORM
-        out["l" + m] = s
-    itens = [(t, "l" + n) for t, n in itens_do_lancador(srcs[lanc]) if n not in SO_ICONE]
-    nome = lanc + "lite"
-    out[nome] = LANCADOR % {"nome": nome, "titulo": titulo, "itens": itens, "motor": "l" + motor}
+        out["sources/" + m] = s
+    itens = [(t, n) for t, n in itens_do_lancador(srcs[lanc]) if n not in SO_ICONE]
+    out["INICIO"] = LANCADOR % {"titulo": titulo, "itens": itens, "motor": motor}
+    raiz = PASTA_LITE[pasta]
+    assert len(raiz) <= 8
     ficheiros = []
     for m in sorted(out):
-        assert len(m) <= 8, "nome comprido demais para a calculadora: " + m
+        assert len(m.split("/")[-1]) <= 8, "nome comprido demais para a calculadora: " + m
         out[m].encode("ascii")
         compile(out[m], m, "exec")
-        open(os.path.join(dst, m + ".py"), "w", encoding="ascii", newline="\n").write(out[m])
-        ficheiros.append(m + ".py")
-    return nome + ".py", ficheiros
+        rel = raiz + "/" + m + ".py"
+        os.makedirs(os.path.dirname(os.path.join(dst, rel)), exist_ok=True)
+        open(os.path.join(dst, rel), "w", encoding="ascii", newline="\n").write(out[m])
+        ficheiros.append(rel)
+    return raiz + "/INICIO.py", ficheiros, sorted(mods)
 
 
-def antigos_de(ft, lanc):
-    """Ficheiros de versoes anteriores desta app que o instalador apaga da calculadora.
-    v1.1: a versao LITE chamava-se "de texto" (CEtexto.py, tc01.py, tgint.py...).
-    O primeiro da lista e o lancador: diz se essa versao antiga ainda esta instalada."""
-    old = [lanc[:-len("lite.py")] + "texto.py"]
-    old += ["t" + f[1:] for f in ft if f != lanc]
-    for f in old:
-        assert f not in ft
-    return old
+def antigos_de(lanc, mods):
+    """Ficheiros de versoes anteriores desta app que o instalador apaga da calculadora, em grupos.
+    O primeiro de cada grupo e o lancador: diz se essa versao antiga ainda esta instalada.
+    v1.1: versao "de texto" na raiz (CEtexto.py, tc01.py, tgint.py...).
+    teste de 2026-12-17: LITE na raiz (CElite.py, lc01.py, lgint.py...)."""
+    return [[lanc + "texto.py"] + ["t%s.py" % m for m in mods],
+            [lanc + "lite.py"] + ["l%s.py" % m for m in mods]]
 
 
 def gerar_payload():
@@ -179,8 +199,8 @@ def gerar_payload():
         assert script in ficheiros, script
         dt = dst + "-lite"
         os.makedirs(dt)
-        lanc, ft = gerar_lite(pasta, titulo, script, dt)
-        antigos = antigos_de(ft, lanc)
+        lanc, ft, mods = gerar_lite(pasta, titulo, script, dt)
+        antigos = antigos_de(script[:-3], mods)
         manifesto.append({"pasta": pasta, "titulo": titulo, "menu": menu, "tipo": "icone",
                           "ficheiros": ficheiros, "antigos": antigos})
         print("%-22s %3d ficheiros  %7d bytes" % (titulo, len(ficheiros),
