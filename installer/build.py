@@ -51,7 +51,7 @@ def abrir(nome):
     try:
         __import__(nome).main()
     except Exception as e:
-        print("Erro: " + type(e).__name__ + ": " + str(e))
+        print("Erro: " + repr(e))
         input("EXE=continuar ")
     if sys:
         for k in list(sys.modules):

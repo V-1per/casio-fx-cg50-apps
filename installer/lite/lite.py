@@ -3,8 +3,8 @@
 # e grava o resultado como lmal.py (ou lcel.py). As funcoes daqui substituem as de setas.
 # O Python da Casio nao le teclas: escolhe-se escrevendo um numero e EXE.
 
-W = 29      # caracteres por linha no ecra do Python da Casio
-ROWS = 8    # linhas seguidas antes de pausar ("EXE" para continuar)
+W = 21      # caracteres por linha no ecra do Python da Casio (medido: fx-CG50, OS 3.60)
+ROWS = 5    # linhas seguidas antes de pausar ("EXE" para continuar)
 _cont = [0]
 
 
@@ -95,7 +95,7 @@ def pages(tit, P, i=0):
         if len(P) == 1:
             _ask("EXE=voltar ")
             return
-        s = _ask("EXE=seguinte -=antes 0=sair ")
+        s = _ask("EXE seg,- ant,0 sai ")
         if s == "0":
             return
         if s == "-":
@@ -120,7 +120,9 @@ def _escolher_exemplo(tit, ex):
         _out("Usa-se em:")
         for i in range(len(ex)):
             _out("%d %s" % (i + 1, ex[i][0]))
-        s = _ask("Num=ver EXE=dados 0=sair ")
+        _out("num=ver o enunciado")
+        _out("EXE=meter valores")
+        s = _ask("0=sair? ")
         if s == "":
             return []
         if s == "0":
@@ -132,7 +134,8 @@ def _escolher_exemplo(tit, ex):
         _tit(t)
         _texto(txt)
         if vals:
-            s = _ask("1=usar estes dados EXE=nao ")
+            _out("1=usar estes dados")
+            s = _ask("EXE=nao? ")
             if s == "1":
                 return list(vals)
         else:

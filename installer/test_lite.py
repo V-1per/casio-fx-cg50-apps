@@ -39,11 +39,11 @@ class Utilizador:
         self.print(p)
         if p.startswith("Numero"):
             return self.menus.pop(0) if self.menus else "0"
-        if p.startswith("Num=ver"):
+        if p.startswith("0=sair?"):
             self.escolhas += 1
             self.usou = False
             return {1: "1", 2: ""}.get(self.escolhas, "0")
-        if p.startswith("1=usar"):
+        if p.startswith("EXE=nao?"):
             self.usou = True
             return "1"
         if p.endswith("[]? "):
@@ -85,7 +85,7 @@ def testar_app(pasta):
                     antes = len(u.linhas)
                     correr(u, c[1])
                     novo = "\n".join(u.linhas[antes:])
-                    if "Dados invalidos" in novo and "1=usar" in novo:
+                    if "Dados invalidos" in novo and "1=usar estes dados" in novo:
                         erros.append("%s / %s: dados do exemplo deram erro" % (nome, c[0]))
                 if hasattr(m, "main") and nome != motor.__name__:
                     u.menus = ["1", "1", "0", "2", "1", "0", "3", "1", "0"]
